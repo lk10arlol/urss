@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHIȘINĂU URSS // ATLAS & TOURNAGE</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS (unpkg) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Fonts: Oswald, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card: #161616;
+      --card2: #1f1f1f;
+      --border: #2e2e2e;
+      --c1: #cc1e1e;
+      --c2: #d4a63a;
+      --c3: #38bdf8;
+      --text: #ede9df;
+      --muted: #9a968c;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .font-display {
+      font-family: 'Oswald', Impact, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Scrollbars brutalistes */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #3a3a3a; }
+    ::-webkit-scrollbar-thumb:hover { background: #cc1e1e; }
+
+    /* Leaflet base */
+    .leaflet-container {
+      background: #0d0d0d !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+    }
+
+    /* Filtre CSS dark-brutalist appliqué STRICTEMENT aux tuiles OSM en mode URSS Sombre */
+    .dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(0.92) contrast(1.15) saturate(0.22);
+    }
+
+    /* Contrôles zoom Leaflet */
+    .leaflet-control-zoom a {
+      background: #161616 !important;
+      color: #ede9df !important;
+      border: 1px solid #3a3a3a !important;
+      border-radius: 2px !important;
+      font-family: 'Oswald', sans-serif !important;
+      width: 30px !important;
+      height: 30px !important;
+      line-height: 28px !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: #cc1e1e !important;
+      color: #fff !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(13, 13, 13, 0.85) !important;
+      color: #9a968c !important;
+      font-size: 9px !important;
+      padding: 1px 4px !important;
+    }
+    .leaflet-control-attribution a { color: #d4a63a !important; }
+
+    /* Marqueurs numérotés compacts (24x24) sans chevauchement */
+    .brut-pin-wrap { background: transparent; border: none; }
+    .brut-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 2px;
+      border: 1.5px solid #ede9df;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ede9df;
+      box-shadow: 2px 2px 0 #000;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+    .brut-pin.c0 {
+      width: 28px;
+      height: 28px;
+      background: #cc1e1e;
+      border: 2px solid #d4a63a;
+      color: #d4a63a;
+      font-size: 13px;
+      box-shadow: 0 0 0 3px rgba(212, 166, 58, 0.3), 2px 2px 0 #000;
+    }
+    .brut-pin.c1 { background: #cc1e1e; }
+    .brut-pin.c2 { background: #b58921; color: #0d0d0d; border-color: #ede9df; }
+    .brut-pin.c3 { background: #0284c7; border-color: #e0f2fe; }
+    .brut-pin.done { background: #15803d !important; color: #fff !important; border-color: #86efac !important; }
+    .brut-pin.active {
+      transform: scale(1.32);
+      z-index: 999 !important;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #cc1e1e, 3px 3px 0 #000;
+    }
+    .brut-pin.dimmed { opacity: 0.2; transform: scale(0.8); }
+
+    /* Point GPS pulsant bleu/blanc */
+    .gps-dot-wrap { background: transparent; border: none; }
+    .gps-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.4);
+      position: relative;
+    }
+    .gps-dot::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid #60a5fa;
+      animation: gpsPulse 1.6s infinite ease-out;
+    }
+    @keyframes gpsPulse {
+      0% { transform: scale(0.7); opacity: 1; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Flèches directionnelles */
+    .arrow-wrap { background: transparent; border: none; pointer-events: none; }
+
+    /* Cadre photo 16:9 */
+    .photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141414;
+      overflow: hidden;
+      cursor: zoom-in;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-fallback-tag {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(13, 13, 13, 0.88);
+      border: 1px solid #d4a63a;
+      color: #d4a63a;
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 1px 5px;
+      pointer-events: none;
+    }
+
+    /* Toast message (remplace alert) */
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #161616;
+      border: 1.5px solid #d4a63a;
+      color: #ede9df;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 4px 4px 0 #000;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Onglets actifs */
+    .tab-pane { display: none; width: 100%; height: 100%; overflow: hidden; }
+    .tab-pane.active { display: flex; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#0d0d0d] text-[#ede9df]">
+
+  <!-- HEADER ULTRA-COMPACT (sans texte tronqué sur mobile) -->
+  <header class="flex-shrink-0 bg-[#121212] border-b-2 border-[#cc1e1e] px-3 py-2 z-[600]">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 bg-[#cc1e1e] border border-[#d4a63a] flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-[#d4a63a]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display text-sm sm:text-base font-bold text-[#ede9df] whitespace-nowrap">
+            CHIȘINĂU URSS <span class="text-[#cc1e1e]">//</span> ATLAS
+          </div>
+          <div class="flex items-center gap-2 text-[10px] font-mono-tech text-[#d4a63a]">
+            <span id="hdr-progress">0/29 FILMÉS</span>
+            <span class="hidden sm:inline text-[#9a968c]">•</span>
+            <span class="hidden sm:inline text-[#9a968c]">Nuit ≈ 16h15</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+        <button type="button" data-tab="map" class="nav-btn px-3 py-1.5 text-xs font-display font-bold border border-[#cc1e1e] bg-[#cc1e1e] text-white cursor-pointer">CARTE</button>
+        <button type="button" data-tab="list" class="nav-btn px-3 py-1.5 text-xs font-display font-bold border border-[#2e2e2e] bg-[#161616] text-[#ede9df] hover:border-[#d4a63a] cursor-pointer">LISTE (30)</button>
+        <button type="button" data-tab="gallery" class="nav-btn px-3 py-1.5 text-xs font-display font-bold border border-[#2e2e2e] bg-[#161616] text-[#ede9df] hover:border-[#d4a63a] cursor-pointer">GALERIE</button>
+        <button type="button" data-tab="tools" class="nav-btn px-3 py-1.5 text-xs font-display font-bold border border-[#2e2e2e] bg-[#161616] text-[#d4a63a] hover:bg-[#d4a63a] hover:text-black cursor-pointer">TOURNAGE &amp; 20€</button>
+      </nav>
+
+      <!-- Barre de progression mini -->
+      <div class="w-16 sm:w-24 h-2 bg-[#222] border border-[#3a3a3a] flex-shrink-0">
+        <div id="hdr-bar" class="h-full bg-[#22c55e] transition-all duration-300" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL (4 ONGLETS) -->
+  <main class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- ONGLET 1 : CARTE -->
+    <section id="tab-map" class="tab-pane active relative flex-col">
+      <div id="map" class="w-full h-full"></div>
+
+      <!-- Barre supérieure flottante sur la carte (Filtres circuits + Basemap + Légende repliable) -->
+      <div class="absolute top-2.5 left-12 right-2.5 z-[450] flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+        <!-- Filtres circuits -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 pointer-events-auto">
+          <button type="button" data-mapfilter="all" class="map-fbtn px-2 py-1 text-[10px] font-display font-bold bg-[#cc1e1e] text-white border border-[#ede9df]/40 whitespace-nowrap cursor-pointer">TOUT</button>
+          <button type="button" data-mapfilter="short" class="map-fbtn px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#d4a63a] border border-[#d4a63a] whitespace-nowrap cursor-pointer">★ SHORT YT</button>
+          <button type="button" data-mapfilter="1" class="map-fbtn px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#ff8a8a] border border-[#cc1e1e] whitespace-nowrap cursor-pointer">C1</button>
+          <button type="button" data-mapfilter="2" class="map-fbtn px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#d4a63a] border border-[#d4a63a] whitespace-nowrap cursor-pointer">C2</button>
+          <button type="button" data-mapfilter="3" class="map-fbtn px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#38bdf8] border border-[#38bdf8] whitespace-nowrap cursor-pointer">C3</button>
+        </div>
+
+        <!-- Boutons Fonds de carte & Légende repliable -->
+        <div class="flex items-center gap-1 pointer-events-auto">
+          <button type="button" id="btn-layer-toggle" class="px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#ede9df] border border-[#3a3a3a] hover:border-[#d4a63a] cursor-pointer">
+            FOND
+          </button>
+          <button type="button" id="btn-legend-toggle" class="px-2 py-1 text-[10px] font-display font-bold bg-[#161616]/95 text-[#ede9df] border border-[#3a3a3a] hover:border-[#d4a63a] cursor-pointer">
+            LÉGENDE
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu déroulant des 3 fonds de carte (replié par défaut) -->
+      <div id="layer-menu" class="hidden absolute top-11 right-2.5 z-[460] bg-[#161616] border border-[#d4a63a] p-1.5 shadow-[4px_4px_0_#000] space-y-1 min-w-[155px]">
+        <button type="button" data-basemap="dark" class="basemap-btn w-full text-left px-2 py-1.5 text-[11px] font-bold bg-[#cc1e1e] text-white cursor-pointer">1. URSS Sombre (OSM)</button>
+        <button type="button" data-basemap="light" class="basemap-btn w-full text-left px-2 py-1.5 text-[11px] font-bold bg-[#1f1f1f] text-[#ede9df] hover:bg-[#2a2a2a] cursor-pointer">2. OSM Jour (Plein soleil)</button>
+        <button type="button" data-basemap="sat" class="basemap-btn w-full text-left px-2 py-1.5 text-[11px] font-bold bg-[#1f1f1f] text-[#ede9df] hover:bg-[#2a2a2a] cursor-pointer">3. Satellite (Esri)</button>
+      </div>
+
+      <!-- Panneau Légende (replié par défaut sur mobile pour laisser la carte immense) -->
+      <div id="legend-panel" class="hidden absolute top-11 right-2.5 z-[460] bg-[#161616]/95 border border-[#3a3a3a] p-2.5 shadow-[4px_4px_0_#000] text-[10px] space-y-1.5 min-w-[195px]">
+        <div class="flex items-center justify-between border-b border-[#2e2e2e] pb-1">
+          <span class="font-display font-bold text-[#d4a63a]">LÉGENDE DES CIRCUITS</span>
+          <button type="button" id="btn-legend-close" class="text-[#9a968c] hover:text-white font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="flex items-center gap-2"><span class="w-4 h-1 bg-[#cc1e1e] inline-block"></span><span>Circuit 1 : Nord &amp; Centre (14,9 km)</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-1 bg-[#d4a63a] inline-block"></span><span>Circuit 2 : Mosaïques &amp; Est (11,7 km)</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-1 bg-[#38bdf8] inline-block"></span><span>Circuit 3 : Sud &amp; Ouest (32,4 km)</span></div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#15803d] border border-[#86efac] inline-block"></span><span>Spot marqué « Filmé »</span></div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#2563eb] border-2 border-white inline-block"></span><span>Ma position GPS</span></div>
+      </div>
+
+      <!-- Boutons flottants bas carte (GPS + Vue globale + Stepper) -->
+      <div class="absolute bottom-3 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-2 pointer-events-none">
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button type="button" id="btn-gps" class="px-2.5 py-2 bg-[#161616]/95 hover:bg-[#2563eb] text-white border border-[#60a5fa] text-[11px] font-display font-bold shadow-[2px_2px_0_#000] cursor-pointer">
+            ◎ GPS
+          </button>
+          <button type="button" id="btn-fit" class="px-2.5 py-2 bg-[#161616]/95 hover:bg-[#d4a63a] hover:text-black text-[#ede9df] border border-[#3a3a3a] text-[11px] font-display font-bold shadow-[2px_2px_0_#000] cursor-pointer">
+            TOUT VOIR
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-[#161616]/95 border border-[#3a3a3a] p-1 shadow-[2px_2px_0_#000] pointer-events-auto">
+          <button type="button" id="btn-prev" class="px-2.5 py-1 bg-[#222] hover:bg-[#cc1e1e] text-[11px] font-display font-bold cursor-pointer">← PRÉC</button>
+          <span id="stepper-code" class="px-2 text-[11px] font-mono-tech font-bold text-[#d4a63a]">0</span>
+          <button type="button" id="btn-next" class="px-2.5 py-1 bg-[#cc1e1e] hover:bg-[#e62727] text-[11px] font-display font-bold cursor-pointer">SUIV →</button>
+        </div>
+      </div>
+
+      <!-- Tiroir inférieur de prévisualisation du spot actif (compact & repliable) -->
+      <div id="map-drawer" class="hidden absolute bottom-14 left-2.5 right-2.5 sm:left-auto sm:right-2.5 sm:w-[370px] z-[470] bg-[#161616] border-2 border-[#cc1e1e] shadow-[5px_5px_0_#000] max-h-[58vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-2.5 py-1.5 bg-[#121212] border-b border-[#2e2e2e]">
+          <span id="drawer-badge" class="text-[10px] font-mono-tech font-bold text-[#d4a63a]">SPOT 0</span>
+          <div class="flex items-center gap-2">
+            <span id="drawer-gps-dist" class="text-[10px] font-mono-tech text-[#38bdf8]"></span>
+            <button type="button" id="btn-drawer-close" class="px-1.5 py-0.5 text-xs font-bold text-[#9a968c] hover:text-white cursor-pointer">✕</button>
+          </div>
+        </div>
+        <div class="overflow-y-auto">
+          <div id="drawer-photo" class="photo-box"></div>
+          <div class="p-2.5 space-y-2">
+            <h3 id="drawer-title" class="font-display text-base font-bold text-white leading-tight"></h3>
+            <p id="drawer-meta" class="text-[10px] font-mono-tech text-[#9a968c]"></p>
+            <div id="drawer-danger" class="hidden px-2 py-1 bg-[#cc1e1e]/20 border border-[#cc1e1e] text-[#ff9b9b] text-[10px] font-bold"></div>
+            <p id="drawer-desc" class="text-[11px] text-[#ede9df]/90 leading-snug"></p>
+            <p id="drawer-tip" class="text-[10px] text-[#d4a63a] border-l-2 border-[#d4a63a] pl-2"></p>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <a id="drawer-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="text-center py-2 bg-[#cc1e1e] hover:bg-[#e62727] text-white text-[11px] font-display font-bold">
+                GOOGLE MAPS ↗
+              </a>
+              <button type="button" id="drawer-copy-btn" class="py-2 bg-[#222] hover:bg-[#333] text-[#ede9df] border border-[#3a3a3a] text-[11px] font-display font-bold cursor-pointer">
+                COPIER ADRESSE
+              </button>
+            </div>
+            <button type="button" id="drawer-filmed-btn" class="w-full py-1.5 border text-[11px] font-display font-bold cursor-pointer"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : LISTE -->
+    <section id="tab-list" class="tab-pane flex-col overflow-y-auto bg-[#0d0d0d] p-2.5 sm:p-4">
+      <div class="max-w-5xl mx-auto w-full space-y-3 pb-16">
+        <!-- Panneau des 4 itinéraires multi-arrêts Google Maps -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-3">
+          <div class="font-display text-sm font-bold text-[#d4a63a] mb-2">
+            ITINÉRAIRES COMPLETS DIRECTS DANS GOOGLE MAPS (APP)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <a id="link-route-1" target="_blank" rel="noopener noreferrer" class="block p-2.5 bg-[#cc1e1e] hover:bg-[#e62727] text-white border border-[#ede9df]/30 text-center">
+              <div class="font-display text-xs font-bold">CIRCUIT 1 · NORD &amp; CENTRE</div>
+              <div class="text-[10px] font-mono-tech opacity-90">14,9 km • ~30 min ↗</div>
+            </a>
+            <a id="link-route-2" target="_blank" rel="noopener noreferrer" class="block p-2.5 bg-[#b58921] hover:bg-[#d4a63a] text-black border border-black/30 text-center">
+              <div class="font-display text-xs font-bold">CIRCUIT 2 · MOSAÏQUES &amp; EST</div>
+              <div class="text-[10px] font-mono-tech opacity-90">11,7 km • ~30 min ↗</div>
+            </a>
+            <a id="link-route-3" target="_blank" rel="noopener noreferrer" class="block p-2.5 bg-[#0284c7] hover:bg-[#38bdf8] text-white border border-white/20 text-center">
+              <div class="font-display text-xs font-bold">CIRCUIT 3 · SUD &amp; OUEST</div>
+              <div class="text-[10px] font-mono-tech opacity-90">32,4 km • ~59 min ↗</div>
+            </a>
+            <a id="link-route-short" target="_blank" rel="noopener noreferrer" class="block p-2.5 bg-[#161616] hover:bg-[#d4a63a] hover:text-black text-[#d4a63a] border-2 border-[#d4a63a] text-center">
+              <div class="font-display text-xs font-bold">★ EXPRESS SHORT YT</div>
+              <div class="text-[10px] font-mono-tech">21,5 km • ~45 min ↗</div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Recherche + filtres -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-2.5 space-y-2 sticky top-0 z-20">
+          <input
+            type="text"
+            id="list-search"
+            placeholder="Rechercher un spot, une rue, une mosaïque..."
+            class="w-full px-3 py-2 bg-[#0d0d0d] border border-[#3a3a3a] focus:border-[#d4a63a] outline-none text-xs text-[#ede9df]"
+          />
+          <div class="flex items-center gap-1 overflow-x-auto pb-0.5" id="list-filters">
+            <button type="button" data-lf="ALL" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#cc1e1e] text-white cursor-pointer">TOUS</button>
+            <button type="button" data-lf="SHORT" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#d4a63a] border border-[#d4a63a] cursor-pointer">★ SHORT YT</button>
+            <button type="button" data-lf="BRUTALISME" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">BRUTALISME</button>
+            <button type="button" data-lf="MOSAÏQUE" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">MOSAÏQUE</button>
+            <button type="button" data-lf="MONUMENT" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">MONUMENT</button>
+            <button type="button" data-lf="C1" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#ff8a8a] border border-[#cc1e1e] cursor-pointer">CIRCUIT 1</button>
+            <button type="button" data-lf="C2" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#d4a63a] border border-[#d4a63a] cursor-pointer">CIRCUIT 2</button>
+            <button type="button" data-lf="C3" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#38bdf8] border border-[#38bdf8] cursor-pointer">CIRCUIT 3</button>
+            <button type="button" data-lf="TODO" class="lf-btn whitespace-nowrap px-2.5 py-1 text-[10px] font-display font-bold bg-[#1f1f1f] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">NON FILMÉS</button>
+          </div>
+        </div>
+
+        <!-- Grille des fiches -->
+        <div id="list-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : GALERIE -->
+    <section id="tab-gallery" class="tab-pane flex-col overflow-y-auto bg-[#0d0d0d] p-2.5 sm:p-4">
+      <div class="max-w-6xl mx-auto w-full space-y-3 pb-16">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#cc1e1e] pb-2">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-[#ede9df]">PLANCHE-CONTACT // 29 SPOTS URSS</h2>
+            <p class="text-[11px] text-[#9a968c]">Clique sur une vignette pour ouvrir la visionneuse plein écran et les infos de tournage.</p>
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto" id="gal-filters">
+            <button type="button" data-gf="ALL" class="gf-btn px-2 py-1 text-[10px] font-display font-bold bg-[#cc1e1e] text-white cursor-pointer">TOUS</button>
+            <button type="button" data-gf="SHORT" class="gf-btn px-2 py-1 text-[10px] font-display font-bold bg-[#161616] text-[#d4a63a] border border-[#d4a63a] cursor-pointer">★ SHORT</button>
+            <button type="button" data-gf="BRUTALISME" class="gf-btn px-2 py-1 text-[10px] font-display font-bold bg-[#161616] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">BRUTALISME</button>
+            <button type="button" data-gf="MOSAÏQUE" class="gf-btn px-2 py-1 text-[10px] font-display font-bold bg-[#161616] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">MOSAÏQUE</button>
+            <button type="button" data-gf="MONUMENT" class="gf-btn px-2 py-1 text-[10px] font-display font-bold bg-[#161616] text-[#ede9df] border border-[#3a3a3a] cursor-pointer">MONUMENT</button>
+          </div>
+        </div>
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : TOURNAGE & OUTILS -->
+    <section id="tab-tools" class="tab-pane flex-col overflow-y-auto bg-[#0d0d0d] p-2.5 sm:p-4">
+      <div class="max-w-4xl mx-auto w-full space-y-4 pb-16">
+
+        <!-- 1. Storyboard 15s (style Short wwVWCYCe0ck) -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2e2e2e] pb-2">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#d4a63a]">STORYBOARD 15S // STYLE SHORT YT</h2>
+              <p class="text-[11px] text-[#9a968c]">Mouvement continu droite → gauche • Cuts 0.8–1.2s • Son : <b>Sudno — Molchat Doma</b> • Hook : <b>Moldova USSR vibes — Part 2 (Chișinău)</b></p>
+            </div>
+            <a id="tools-short-link" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 bg-[#d4a63a] text-black text-[11px] font-display font-bold">
+              ROUTE EXPRESS MAPS ↗
+            </a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px] border-collapse font-mono-tech">
+              <thead>
+                <tr class="bg-[#111] text-[#d4a63a] border-b border-[#2e2e2e]">
+                  <th class="p-2">TIMECODE</th>
+                  <th class="p-2">SPOT</th>
+                  <th class="p-2">MOUVEMENT / EFFET</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#252525]">
+                <tr><td class="p-2 text-[#ff8a8a]">00:00–00:02</td><td class="p-2 font-bold">2. Cirque d'État</td><td class="p-2">Dézoom arrière 0.5x + texte Hook + cut clowns bronze</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:02–00:04</td><td class="p-2 font-bold">22. Plowman of the Cosmos</td><td class="p-2">Glissement droite → gauche sur la fresque Gagarine</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:04–00:06</td><td class="p-2 font-bold">20+21. Kotovsky &amp; Cosmos</td><td class="p-2">Statue au 1er plan + tour COSMOS derrière</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:06–00:07</td><td class="p-2 font-bold">29. Mosaïque Électrification</td><td class="p-2">Cut couleur brutal (panoramique rapide)</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:07–00:09</td><td class="p-2 font-bold">25. Tour Romanița</td><td class="p-2">Contre-plongée 0.5x cylindrique</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:09–00:11</td><td class="p-2 font-bold">16. Mosaïque Tighina 57</td><td class="p-2">Plan serré téléphone à cadran rotatif</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:11–00:12</td><td class="p-2 font-bold">27. Teleradio Moldova</td><td class="p-2">Bloc béton institutionnel + antennes</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:12–00:13</td><td class="p-2 font-bold">18. Hotelul Național</td><td class="p-2">Symétrie frontale balcons arc-en-ciel (extérieur)</td></tr>
+                <tr><td class="p-2 text-[#ff8a8a]">00:13–00:15</td><td class="p-2 font-bold">8. Ministère Agriculture</td><td class="p-2">Tour blanche verticale 9:16 + boucle propre</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" id="copy-cap-fr" class="py-2 bg-[#222] hover:bg-[#cc1e1e] border border-[#3a3a3a] text-xs font-display font-bold cursor-pointer">COPIER LÉGENDE FR</button>
+            <button type="button" id="copy-cap-en" class="py-2 bg-[#222] hover:bg-[#cc1e1e] border border-[#3a3a3a] text-xs font-display font-bold cursor-pointer">COPIER LÉGENDE EN</button>
+            <button type="button" id="copy-hashtags" class="py-2 bg-[#222] hover:bg-[#d4a63a] hover:text-black border border-[#3a3a3a] text-xs font-display font-bold cursor-pointer">COPIER HASHTAGS</button>
+          </div>
+        </div>
+
+        <!-- 2. Convertisseur MDL <-> EUR (1€ = 19,90 MDL) -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-3 sm:p-4 space-y-3">
+          <h2 class="font-display text-lg font-bold text-[#38bdf8]">CONVERTISSEUR MDL ↔ EUR (1 € = 19,90 MDL)</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] font-mono-tech text-[#9a968c]">MONTANT EN MDL (LEI)</label>
+              <input type="number" id="conv-mdl" step="0.1" value="89" class="w-full mt-1 px-3 py-2 bg-[#0d0d0d] border border-[#3a3a3a] text-sm font-mono-tech text-white outline-none focus:border-[#38bdf8]" />
+            </div>
+            <div>
+              <label class="text-[10px] font-mono-tech text-[#9a968c]">ÉQUIVALENT EN EUR (€)</label>
+              <input type="number" id="conv-eur" step="0.01" value="4.47" class="w-full mt-1 px-3 py-2 bg-[#0d0d0d] border border-[#3a3a3a] text-sm font-mono-tech text-[#d4a63a] outline-none focus:border-[#d4a63a]" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-mdl="7" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Trolleybus 7</button>
+            <button type="button" data-mdl="35" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Café 35</button>
+            <button type="button" data-mdl="60" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Bière 2L 60</button>
+            <button type="button" data-mdl="80" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Bolt Eco 80</button>
+            <button type="button" data-mdl="89" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Bolt 89</button>
+            <button type="button" data-mdl="109" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] text-[10px] font-mono-tech cursor-pointer">Comfort 109</button>
+            <button type="button" data-mdl="133" class="quick-mdl px-2 py-1 bg-[#1f1f1f] hover:bg-[#cc1e1e] border border-[#cc1e1e] text-[10px] font-mono-tech cursor-pointer">Premium 133</button>
+          </div>
+        </div>
+
+        <!-- 3. Suivi Budget 20 € en direct -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-bold text-[#22c55e]">SUIVI BUDGET 20 € EN DIRECT</h2>
+            <button type="button" id="btn-load-demo-budget" class="px-2 py-1 bg-[#222] hover:bg-[#d4a63a] hover:text-black border border-[#3a3a3a] text-[10px] font-display font-bold cursor-pointer">
+              CHARGER EXEMPLE
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-mono-tech">
+              <span id="budget-spent-label">Dépensé : 0,00 €</span>
+              <span id="budget-rem-label" class="text-[#22c55e] font-bold">Reste : 20,00 €</span>
+            </div>
+            <div class="w-full h-3 bg-[#0d0d0d] border border-[#3a3a3a] overflow-hidden">
+              <div id="budget-bar" class="h-full bg-[#22c55e] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <form id="budget-form" class="grid grid-cols-12 gap-2">
+            <input type="text" id="exp-name" placeholder="Ex: Bolt Iris → Cirque" required class="col-span-5 px-2.5 py-2 bg-[#0d0d0d] border border-[#3a3a3a] text-xs text-white outline-none" />
+            <input type="number" id="exp-val" step="0.01" placeholder="Montant" required class="col-span-3 px-2 py-2 bg-[#0d0d0d] border border-[#3a3a3a] text-xs font-mono-tech text-white outline-none" />
+            <select id="exp-cur" class="col-span-2 px-1 py-2 bg-[#0d0d0d] border border-[#3a3a3a] text-xs font-mono-tech text-[#d4a63a]">
+              <option value="MDL">MDL</option>
+              <option value="EUR">EUR</option>
+            </select>
+            <button type="submit" class="col-span-2 py-2 bg-[#cc1e1e] hover:bg-[#e62727] text-white font-display text-xs font-bold cursor-pointer">+</button>
+          </form>
+
+          <ul id="budget-list" class="space-y-1.5 max-h-56 overflow-y-auto"></ul>
+        </div>
+
+        <!-- 4. Export & Reset -->
+        <div class="bg-[#161616] border border-[#2e2e2e] p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="btn-export-txt" class="px-3 py-2 bg-[#1f1f1f] hover:bg-[#d4a63a] hover:text-black border border-[#d4a63a] text-xs font-display font-bold cursor-pointer">
+            COPIER CHECKLIST COMPLÈTE (TXT)
+          </button>
+          <button type="button" id="btn-reset-all" class="px-3 py-2 bg-[#1f1f1f] hover:bg-[#cc1e1e] border border-[#cc1e1e] text-[#ff8a8a] hover:text-white text-xs font-display font-bold cursor-pointer">
+            RÉINITIALISER TOUTES LES DONNÉES
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRE DE NAVIGATION MOBILE (4 ONGLETS) -->
+  <nav class="flex md:hidden flex-shrink-0 bg-[#121212] border-t-2 border-[#2e2e2e] z-[600]" id="mobile-nav">
+    <button type="button" data-tab="map" class="nav-btn flex-1 py-2.5 text-[11px] font-display font-bold bg-[#cc1e1e] text-white">CARTE</button>
+    <button type="button" data-tab="list" class="nav-btn flex-1 py-2.5 text-[11px] font-display font-bold bg-[#121212] text-[#ede9df] border-l border-[#2e2e2e]">LISTE</button>
+    <button type="button" data-tab="gallery" class="nav-btn flex-1 py-2.5 text-[11px] font-display font-bold bg-[#121212] text-[#ede9df] border-l border-[#2e2e2e]">GALERIE</button>
+    <button type="button" data-tab="tools" class="nav-btn flex-1 py-2.5 text-[11px] font-display font-bold bg-[#121212] text-[#d4a63a] border-l border-[#2e2e2e]">OUTILS</button>
+  </nav>
+
+  <!-- LIGHTBOX PLEIN ÉCRAN -->
+  <div id="lightbox" class="fixed inset-0 z-[2000] bg-black/95 hidden flex-col items-center justify-center p-3">
+    <div class="w-full max-w-3xl flex items-center justify-between gap-2 mb-2">
+      <div id="lb-title" class="font-display text-base sm:text-xl font-bold text-[#d4a63a] truncate"></div>
+      <button type="button" id="lb-close" class="px-3 py-1 bg-[#cc1e1e] text-white font-display text-xs font-bold border border-white cursor-pointer">FERMER [✕]</button>
+    </div>
+    <div id="lb-media" class="w-full max-w-3xl max-h-[62vh] bg-[#141414] border-2 border-[#3a3a3a] flex items-center justify-center overflow-hidden"></div>
+    <div class="w-full max-w-3xl mt-2.5 bg-[#161616] border border-[#2e2e2e] p-2.5 space-y-1.5 text-xs">
+      <p id="lb-desc" class="text-[#ede9df]"></p>
+      <p id="lb-tip" class="text-[#d4a63a] text-[11px]"></p>
+      <div class="pt-1 flex flex-wrap gap-2">
+        <a id="lb-maps" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#cc1e1e] text-white font-display text-[11px] font-bold">OUVRIR DANS GOOGLE MAPS ↗</a>
+        <button type="button" id="lb-copy" class="px-3 py-1.5 bg-[#222] border border-[#3a3a3a] text-[#ede9df] font-display text-[11px] font-bold cursor-pointer">COPIER ADRESSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <script>
+    const MDL_RATE = 19.90;
+
+    // Exact multi-stop Google Maps URLs
+    const ROUTE_URLS = {
+      c1: "https://www.google.com/maps/dir/Hotel+Iris,+Strada+Petricani+17,+Chi%C8%99in%C4%83u,+Moldova/Strada+Albi%C5%9Foara+64,+Chi%C8%99in%C4%83u,+Moldova/Chi%C8%99in%C4%83u+State+Circus,+Strada+Circului+33,+Chi%C8%99in%C4%83u,+Moldova/Termoelectrica+S.A.,+Strada+Tudor+Vladimirescu+6,+Chi%C8%99in%C4%83u,+Moldova/Monumentul+Eroului+Comsomolist,+Bulevardul+Grigore+Vieru+13,+Chi%C8%99in%C4%83u,+Moldavie/Turist+Hotel,+Bulevardul+Grigore+Vieru+9,+Chi%C8%99in%C4%83u,+Moldova/Parliament+of+Moldova,+Chi%C8%99in%C4%83u+MD,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+105,+Republica+Moldova/Ministry+of+Agriculture+and+Food+Industry,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+162,+Chi%C8%99in%C4%83u,+Moldova/Press+House,+Strada+Pu%C8%99kin+22,+Chi%C8%99in%C4%83u,+Moldova/Nicolae+Sulac+National+Palace,+Strada+Pu%C8%99kin+21,+Chi%C8%99in%C4%83u,+Moldova/data=!4m62!4m61!1m5!1m1!19sChIJ22lqaa99yUARLH8oTxOUDDA!2m2!1d28.8325748!2d47.0439414!1m5!1m1!19sChIJV41TPE18yUARIBmNYnJ-SNU!2m2!1d28.8413705!2d47.035989799999996!1m5!1m1!19sChIJ1VX0JFJ8yUAR9-3KpjcDbg0!2m2!1d28.849311399999998!2d47.037315!1m5!1m1!19sChIJF5wXmFx8yUARKidBwAmN7dc!2m2!1d28.863401399999997!2d47.033168499999995!1m5!1m1!19sChIJq17VzEt8yUARPr2-PR9kays!2m2!1d28.8403873!2d47.0301213!1m5!1m1!19sChIJqSI5ykt8yUARbwUN9H2kO1c!2m2!1d28.840215599999997!2d47.0305137!1m5!1m1!19sChIJG59Ybct9yUARD4M7EpqMqp4!2m2!1d28.8264936!2d47.0273365!1m5!1m1!19sChIJRzrHRMp9yUARrdEz99CSt3I!2m2!1d28.8263517!2d47.0290798!1m5!1m1!19sChIJt5jR0jN8yUARbjA72k6X7pY!2m2!1d28.8314395!2d47.0216718!1m5!1m1!19sChIJp6zptzN8yUARBU-dg3r5DTM!2m2!1d28.8314831!2d47.0225605!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
+      c2: "https://www.google.com/maps/dir/Nicolae+Sulac+National+Palace,+Strada+Pu%C8%99kin+21,+Chi%C8%99in%C4%83u,+Moldova/Licurici+Republican+Puppet+Theatre,+Strada+31+August+1989+121,+Chi%C8%99in%C4%83u,+Moldova/For+the+Fighters+Establishing+Soviet+Power,+Strada+Vasile+Alecsandri+4,+Chi%C8%99in%C4%83u,+Moldova/March%C3%A9+central,+Strada+Mitropolit+Varlaam+63,+Chi%C8%99in%C4%83u,+Moldavie/Central+Bus+Station+of+Chisinau,+Strada+Mitropolit+Varlaam+58,+Chi%C8%99in%C4%83u,+Moldova/Moldtelecom+Headquarters,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+10,+Chi%C8%99in%C4%83u,+Moldova/Strada+Tighina+57,+Chi%C8%99in%C4%83u,+Moldova/Acad%C3%A9mie+des+sciences+de+Moldavie,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+1,+Chi%C8%99in%C4%83u,+Moldavie/Hotelul+Na%C8%9Bional,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+4,+Chi%C8%99in%C4%83u,+Moldova/Hotel+Cosmos,+Bulevardul+Constantin+Negruzzi,+Chi%C8%99in%C4%83u,+Moldova/data=!4m62!4m61!1m5!1m1!19sChIJp6zptzN8yUARBU-dg3r5DTM!2m2!1d28.8314831!2d47.0225605!1m5!1m1!19sChIJdYRUUTJ8yUARSkH1xvkQ5J4!2m2!1d28.8291562!2d47.0222141!1m5!1m1!19sChIJD52mMed_yUARIh7EGa69vi0!2m2!1d28.8274814!2d47.007754999999996!1m5!1m1!19sChIJ-YGOUjp8yUARWNaM2ccc_bY!2m2!1d28.8409339!2d47.020441399999996!1m5!1m1!19sChIJc_tYyDt8yUAR4WhdRmEcdGk!2m2!1d28.845017799999997!2d47.0195813!1m5!1m1!19sChIJ5fHYYDt8yUARtszBQpe0GQ4!2m2!1d28.844977999999998!2d47.016988399999995!1m5!1m1!19sChIJ11GJcTt8yUARa-T46QmO5ZU!2m2!1d28.844198199999997!2d47.0179325!1m5!1m1!19sChIJWTSolyJ8yUAR_WFXGca7cDA!2m2!1d28.8482937!2d47.013339599999995!1m5!1m1!19sChIJhUJtXTx9yUARUEmIZD7QJfY!2m2!1d28.848959999999998!2d47.0146729!1m5!1m1!19sChIJjeejgxd8yUARByYUItrmKz0!2m2!1d28.8538447!2d47.0137261!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
+      c3: "https://www.google.com/maps/dir/Hotel+Cosmos,+Bulevardul+Constantin+Negruzzi,+Chi%C8%99in%C4%83u,+Moldova/Plowman+of+the+Cosmos+Mosaic,+Strada+Melestiu+1%2F3,+Chi%C8%99in%C4%83u,+Moldova/Railway+Workers'+Palace+of+Culture,+Bulevardul+Decebal+2,+Chi%C8%99in%C4%83u,+Moldova/Gates+of+the+City,+Bulevardul+Dacia+51%2F1,+Chi%C8%99in%C4%83u,+Moldova/Romani%C8%9Ba+building,+Strada+Arheolog+Ion+Casian-Suruceanu+29%2F2,+Chi%C8%99in%C4%83u,+Moldova/Eternity+Memorial+Complex,+Memorial+9+mai+1945,+Strada+Pantelimon+Halippa+5,+Chi%C8%99in%C4%83u,+Moldova/Teleradio+Moldova+(TRM),+Strada+Miori%C5%A3a+1,+Chi%C8%99in%C4%83u,+Moldova/Lenin+Monument,+Strada+Ghioceilor+1,+Chi%C8%99in%C4%83u,+Moldova/Strada+Vasile+Lupu+18,+Chi%C8%99in%C4%83u,+Moldova/Hotel+Iris,+Strada+Petricani+17,+Chi%C8%99in%C4%83u,+Moldova/data=!4m62!4m61!1m5!1m1!19sChIJjeejgxd8yUARByYUItrmKz0!2m2!1d28.8538447!2d47.0137261!1m5!1m1!19sChIJfSjiYAJ9yUARKBDXq4tkG0Y!2m2!1d28.8527195!2d47.0072936!1m5!1m1!19sChIJwbKjHBt8yUARReHA5e8HmQ8!2m2!1d28.8588851!2d47.008859!1m5!1m1!19sChIJK765u0B5yUARzn-gonepEoQ!2m2!1d28.8724393!2d46.9773253!1m5!1m1!19sChIJNa3AUAB_yUARs5m5YnZWLXU!2m2!1d28.8374554!2d46.990766799999996!1m5!1m1!19sChIJL4vUeyd8yUARYZteLADZ160!2m2!1d28.8321528!2d47.008874999999996!1m5!1m1!19sChIJsxqgMIx-yUARw7zjlWZKgwU!2m2!1d28.813153999999997!2d46.9953516!1m5!1m1!19sChIJiw2GKdZ9yUARM_70hmtE2uE!2m2!1d28.8049392!2d47.0161528!1m5!1m1!19sChIJ5w8FFtp9yUARHu5IhCicG9o!2m2!1d28.804743!2d47.0222753!1m5!1m1!19sChIJ22lqaa99yUARLH8oTxOUDDA!2m2!1d28.8325748!2d47.0439414!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default",
+      short: "https://www.google.com/maps/dir/Hotel+Iris,+Strada+Petricani+17,+Chi%C8%99in%C4%83u,+Moldova/Chi%C8%99in%C4%83u+State+Circus,+Strada+Circului+33,+Chi%C8%99in%C4%83u,+Moldova/Strada+Tighina+57,+Chi%C8%99in%C4%83u,+Moldova/Hotelul+Na%C8%9Bional,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+4,+Chi%C8%99in%C4%83u,+Moldova/Hotel+Cosmos,+Bulevardul+Constantin+Negruzzi,+Chi%C8%99in%C4%83u,+Moldova/Plowman+of+the+Cosmos+Mosaic,+Strada+Melestiu+1%2F3,+Chi%C8%99in%C4%83u,+Moldova/Romani%C8%9Ba+building,+Strada+Arheolog+Ion+Casian-Suruceanu+29%2F2,+Chi%C8%99in%C4%83u,+Moldova/Ministry+of+Agriculture+and+Food+Industry,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+162,+Chi%C8%99in%C4%83u,+Moldova/Strada+Vasile+Lupu+18,+Chi%C8%99in%C4%83u,+Moldova/data=!4m56!4m55!1m5!1m1!19sChIJ22lqaa99yUARLH8oTxOUDDA!2m2!1d28.8325748!2d47.0439414!1m5!1m1!19sChIJ1VX0JFJ8yUAR9-3KpjcDbg0!2m2!1d28.849311399999998!2d47.037315!1m5!1m1!19sChIJ11GJcTt8yUARa-T46QmO5ZU!2m2!1d28.844198199999997!2d47.0179325!1m5!1m1!19sChIJhUJtXTx9yUARUEmIZD7QJfY!2m2!1d28.848959999999998!2d47.0146729!1m5!1m1!19sChIJjeejgxd8yUARByYUItrmKz0!2m2!1d28.8538447!2d47.0137261!1m5!1m1!19sChIJfSjiYAJ9yUARKBDXq4tkG0Y!2m2!1d28.8527195!2d47.0072936!1m5!1m1!19sChIJNa3AUAB_yUARs5m5YnZWLXU!2m2!1d28.8374554!2d46.990766799999996!1m5!1m1!19sChIJRzrHRMp9yUARrdEz99CSt3I!2m2!1d28.8263517!2d47.0290798!1m5!1m1!19sChIJ5w8FFtp9yUARHu5IhCicG9o!2m2!1d28.804743!2d47.0222753!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
+    };
+
+    document.getElementById('link-route-1').href = ROUTE_URLS.c1;
+    document.getElementById('link-route-2').href = ROUTE_URLS.c2;
+    document.getElementById('link-route-3').href = ROUTE_URLS.c3;
+    document.getElementById('link-route-short').href = ROUTE_URLS.short;
+    document.getElementById('tools-short-link').href = ROUTE_URLS.short;
+
+    // REAL DATA: 0 (Start) + 29 VERIFIED SPOTS
+    const SPOTS = [
+      { id: 0, name: "DÉPART : Hotel Iris", address: "Strada Petricani 17, MD-2059 Chișinău", lat: 47.0439414, lng: 28.8325748, circuit: 0, cat: "DEPART", shortTs: null, era: "Base départ & retour", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ22lqaa99yUARLH8oTxOUDDA?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Point de départ et de retour officiel de ton expédition soviétique à Chișinău.", tip: "Vérifie la charge iPhone + batterie externe avant de partir (nuit vers 16h15 en décembre). Lance ton Bolt ou commence plein sud.", wikiQuery: "Chisinau", danger: null },
+      { id: 1, name: "Mosaïque « НЕТ! » (No to Nuclear War)", address: "Strada Albișoara 64 (usine Viitorul)", lat: 47.0359898, lng: 28.8413705, circuit: 1, cat: "MOSAÏQUE", shortTs: null, era: "Époque soviétique", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJV41TPE18yUARIBmNYnJ-SNU?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Mur latéral caché d'une ancienne usine de meubles : deux mains géantes brisent un missile nucléaire en deux sous le mot russe НЕТ! (Non !).", tip: "Passe par le petit sentier piéton entre la résidence et l'usine ; en hiver sans feuillage la mosaïque est 100 % dégagée.", wikiQuery: "Soviet mosaics Moldova", danger: null },
+      { id: 2, name: "Chișinău State Circus (Circul de Stat)", address: "Strada Circului 33", lat: 47.037315, lng: 28.8493114, circuit: 1, cat: "BRUTALISME", shortTs: "00:00–00:01", era: "1981 • Modernisme brutaliste", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1VX0JFJ8yUAR9-3KpjcDbg0?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "L'icône absolue du brutalisme moldave. Soucoupe en béton entourée de piliers en V et célèbre sculpture de clowns en bronze à l'entrée.", tip: "Plan d'ouverture idéal façon Short YT : 1 plan large depuis le parvis en dézoom arrière (0.5x), puis 1 cut très serré sur les clowns en bronze (1s).", wikiQuery: "Chișinău State Circus", danger: "Extérieur uniquement conseillé pour le tournage brutaliste." },
+      { id: 3, name: "Termoelectrica (« Taming the Fire »)", address: "Strada Tudor Vladimirescu 6", lat: 47.0331685, lng: 28.8634014, circuit: 1, cat: "MOSAÏQUE", shortTs: null, era: "1988 • Alexander Kuzmin", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJF5wXmFx8yUARKidBwAmN7dc?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Superbe mosaïque soviétique intitulée « Dompter le feu » (Taming the Fire) installée au-dessus de l'entrée de l'ancien siège Termocom.", tip: "À combiner en Bolt depuis le Cirque ; plan moyen avec léger mouvement droite → gauche sur les flammes géométriques.", wikiQuery: "Chișinău", danger: null },
+      { id: 4, name: "Monumentul Eroului Comsomolist", address: "Bulevardul Grigore Vieru 13", lat: 47.0301213, lng: 28.8403873, circuit: 1, cat: "MONUMENT", shortTs: null, era: "Époque soviétique • Ouvert 24h/24", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJq17VzEt8yUARPr2-PR9kays?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Monument aux héros du Komsomol léniniste dressé sur le boulevard Grigore Vieru. Silhouette monumentale parfaite pour le contre-jour.", tip: "Marche 1 min jusqu'à l'hôtel Turist juste à côté. Contre-plongée au 0.5x depuis la base.", wikiQuery: "Grigore Vieru Boulevard", danger: null },
+      { id: 5, name: "Turist Hotel (Mosaïque Inturist)", address: "Bulevardul Grigore Vieru 9", lat: 47.0305137, lng: 28.8402156, circuit: 1, cat: "MOSAÏQUE", shortTs: null, era: "Ancien hôtel Inturist", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJqSI5ykt8yUARbwUN9H2kO1c?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Ancien hôtel soviétique Inturist réservé aux visiteurs étrangers, avec une mosaïque solaire partiellement patinée sur sa façade sud-ouest.", tip: "Filme la façade latérale sud-ouest en glissement rapide pour montrer la texture brute et l'usure du temps.", wikiQuery: "Intourist", danger: null },
+      { id: 6, name: "Parliament of Moldova", address: "Bd. Ștefan cel Mare și Sfînt 105", lat: 47.0273365, lng: 28.8264936, circuit: 1, cat: "BRUTALISME", shortTs: null, era: "Ex-Soviet suprême RSSM", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJG59Ybct9yUARD4M7EpqMqp4?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Ancien bâtiment du Comité central du Parti communiste / Soviet suprême de Moldavie en forme de livre ouvert monumental.", tip: "Place-toi face à l'axe central avec le drapeau et remonte vers le ciel gris d'hiver.", wikiQuery: "Parliament of the Republic of Moldova", danger: "Bâtiment officiel : filmer librement depuis le trottoir public." },
+      { id: 7, name: "Presidential Palace", address: "Bd. Ștefan cel Mare și Sfînt 154", lat: 47.0283389, lng: 28.8281052, circuit: 1, cat: "BRUTALISME", shortTs: null, era: "Modernisme tardif soviétique", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJRzqt48p9yUAReujoUcRKfyM?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Monumentale tour symétrique de fin d'époque soviétique faisant face au Parlement, avec façades vitrées teintées et marbre blanc.", tip: "Contraste géométrique parfait en faisant un pano rapide depuis le Parlement (2 min à pied).", wikiQuery: "Presidential Palace, Chișinău", danger: "Bâtiment d'État : reste sur le parvis public." },
+      { id: 8, name: "Ministry of Agriculture and Food Industry", address: "Bd. Ștefan cel Mare și Sfînt 162", lat: 47.0290798, lng: 28.8263517, circuit: 1, cat: "BRUTALISME", shortTs: "00:14", era: "1980 • Vaysbein, Shoikhet & Chmykhov", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJRzrHRMp9yUARrdEz99CSt3I?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Plan final du Short YouTube ! Haute tour blanche tripartite cannelée reposant sur un podium moderniste à arches blanches.", tip: "Recule dans le square d'en face pour cadrer la tour complète en vertical 9:16 et monter la verticalité.", wikiQuery: "Chișinău", danger: null },
+      { id: 9, name: "Press House (Casa Presei)", address: "Strada Pușkin 22", lat: 47.0216718, lng: 28.8314395, circuit: 1, cat: "BRUTALISME", shortTs: null, era: "1967 • Shoikhet & Vaysbeyn", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJt5jR0jN8yUARbjA72k6X7pY?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Immeuble moderniste de la presse soviétique défini par ses longs bandeaux de fenêtres horizontaux (juste en face du Palais National).", tip: "Cadre les étages supérieurs au-dessus des enseignes commerciales du rez-de-chaussée.", wikiQuery: "House of the Press, Chișinău", danger: null },
+      { id: 10, name: "Nicolae Sulac National Palace", address: "Strada Pușkin 21", lat: 47.0225605, lng: 28.8314831, circuit: 1, cat: "BRUTALISME", shortTs: null, era: "1974 • Semyon Fridlin", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJp6zptzN8yUARBU-dg3r5DTM?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Ancienne salle de concert « Octombrie » (2 000 places), architecture soviétique massive avec grand parvis minéral et reliefs.", tip: "Super transition vers la rue 31 August (Théâtre Licurici à 2 min à pied).", wikiQuery: "Nicolae Sulac National Palace", danger: null },
+      { id: 11, name: "Licurici Republican Puppet Theatre", address: "Strada 31 August 1989 121", lat: 47.0222141, lng: 28.8291562, circuit: 2, cat: "BRUTALISME", shortTs: null, era: "Modernisme soviétique tardif", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJdYRUUTJ8yUARSkH1xvkQ5J4?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Façade singulière mêlant verre, béton et ornements métalliques décoratifs soviétiques.", tip: "Sors le détail métallique de la façade en plan serré (0.8s) pour varier les échelles au montage.", wikiQuery: "Licurici Puppet Theatre", danger: null },
+      { id: 12, name: "For the Fighters Establishing Soviet Power", address: "Strada Vasile Alecsandri 4", lat: 47.007755, lng: 28.8274814, circuit: 2, cat: "MONUMENT", shortTs: null, era: "Réalisme socialiste • 24h/24", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJD52mMed_yUARIh7EGa69vi0?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Sculpture massive en granit rouge-noir dédiée aux combattants du pouvoir soviétique.", tip: "Parfait équivalent « réalisme socialiste » comme dans ta vidéo Partie 1. Contre-plongée forte.", wikiQuery: "Chișinău", danger: null },
+      { id: 13, name: "Marché central (Piața Centrală)", address: "Strada Mitropolit Varlaam 63", lat: 47.0204414, lng: 28.8409339, circuit: 2, cat: "IMMERSION", shortTs: null, era: "Ambiance brute • Mar–Dim 6h–18h", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ-YGOUjp8yUARWNaM2ccc_bY?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Le poumon populaire de Chișinău : halle couverte, étals d'hiver, ambiance postsoviétique 100 % authentique (et super pour la vidéo budget 20 € !).", tip: "Glisse 1s de plan immersif dans l'allée sans cadrer de visages de près.", wikiQuery: "Chișinău Central Market", danger: "Garde ton sac fermé devant toi dans la foule." },
+      { id: 14, name: "Central Bus Station (Mosaïque)", address: "Strada Mitropolit Varlaam 58", lat: 47.0195813, lng: 28.8450178, circuit: 2, cat: "MOSAÏQUE", shortTs: null, era: "Mikhail Burya & Pavel Obukh", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJc_tYyDt8yUAR4WhdRmEcdGk?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "La célèbre mosaïque « La ville fleurit et se construit » conservée intacte dans la gare routière centrale.", tip: "Enchaîne directement à pied avec Moldtelecom et Strada Tighina 57 (2 min).", wikiQuery: "Chișinău", danger: null },
+      { id: 15, name: "Moldtelecom Headquarters", address: "Bd. Ștefan cel Mare și Sfînt 10", lat: 47.0169884, lng: 28.844978, circuit: 2, cat: "BRUTALISME", shortTs: null, era: "Brutalisme pur • Lun–Sam 8h–19h", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ5fHYYDt8yUARtszBQpe0GQ4?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Monolithe brutaliste géométrico-soviétique au cœur du boulevard principal.", tip: "Cadre les alvéoles géométriques et lignes répétitives en contre-plongée serrée.", wikiQuery: "Moldtelecom", danger: null },
+      { id: 16, name: "Mosaïque Télécoms (Strada Tighina 57)", address: "Strada Tighina 57", lat: 47.0179325, lng: 28.8441982, circuit: 2, cat: "MOSAÏQUE", shortTs: "00:09", era: "Époque soviétique • Télécoms", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ11GJcTt8yUARa-T46QmO5ZU?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Plan iconique du Short YouTube ! Mosaïque géante montrant une main et un ancien téléphone à cadran rotatif.", tip: "À 1 min à pied du siège Moldtelecom : sur la droite en descendant vers la gare routière. Mouvement horizontal rapide droite → gauche.", wikiQuery: "Rotary dial", danger: null },
+      { id: 17, name: "Académie des sciences de Moldavie", address: "Bd. Ștefan cel Mare și Sfînt 1", lat: 47.0133396, lng: 28.8482937, circuit: 2, cat: "MONUMENT", shortTs: null, era: "1955 • Mednek & Vedenkin", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJWTSolyJ8yUAR_WFXGca7cDA?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Chef-d'œuvre de classicisme stalinien monumental marquant l'entrée historique du grand boulevard.", tip: "Belle alternance entre architecture stalinienne imposante et béton brut des années 70–80.", wikiQuery: "Academy of Sciences of Moldova", danger: null },
+      { id: 18, name: "Hotelul Național (⚠️ Extérieur seul)", address: "Bd. Ștefan cel Mare și Sfînt 4", lat: 47.0146729, lng: 28.84896, circuit: 2, cat: "BRUTALISME", shortTs: "00:13", era: "Tour abandonnée • Balcons arc-en-ciel", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJhUJtXTx9yUARUEmIZD7QJfY?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Plan culte du Short YouTube ! Grande tour soviétique désertée reconnaissable à ses colonnes de balcons repeints aux couleurs de l'arc-en-ciel.", tip: "Symétrie frontale parfaite depuis l'esplanade en face du bâtiment.", wikiQuery: "Chișinău", danger: "INTERDIT D'ENTRER : site clôturé, dégradé et surveillé après un accident mortel fin 2025. Filme UNIQUEMENT de l'extérieur." },
+      { id: 19, name: "Hotel « Chișinău »", address: "Bd. Constantin Negruzzi 7", lat: 47.0132935, lng: 28.8493042, circuit: 2, cat: "BRUTALISME", shortTs: null, era: "1952–1963 • Robert Kurtz", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJNSqLoCJ8yUAR5UKDsjPBp8M?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Conçu sous Staline puis achevé en version moderniste avec motifs folkloriques moldaves. À deux pas de l'Hôtel Național.", tip: "Idéal à choper en transit à pied entre Hotelul Național et Hotel Cosmos.", wikiQuery: "Chișinău", danger: null },
+      { id: 20, name: "Grigory Kotovsky Statue", address: "Bd. Constantin Negruzzi", lat: 47.013909, lng: 28.8540672, circuit: 2, cat: "MONUMENT", shortTs: "00:04", era: "1954 • Monument équestre soviétique", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJvVmSnBd8yUARkMNvqFmu5Yo?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Statue équestre monumentale en bronze placée juste devant l'Hôtel Cosmos — visible dans le même cadre à 00:04 du Short !", tip: "Place-toi légèrement sur la gauche pour avoir la statue au premier plan et la tour Cosmos derrière.", wikiQuery: "Grigory Kotovsky", danger: null },
+      { id: 21, name: "Hotel Cosmos", address: "Bd. Constantin Negruzzi 2", lat: 47.0137261, lng: 28.8538447, circuit: 2, cat: "BRUTALISME", shortTs: "00:04", era: "Modernisme soviétique emblématique", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJjeejgxd8yUARByYUItrmKz0?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Tour brutaliste iconique avec son enseigne monumentale COSMOS sur le toit et ses balcons répétitifs façon hublots spatiaux.", tip: "Plan symétrique frontal ultra-propre — superbe de jour sous ciel gris comme éclairé à la tombée de la nuit.", wikiQuery: "Chișinău", danger: null },
+      { id: 22, name: "Plowman of the Cosmos Mosaic", address: "Strada Melestiu 1/3 (ex-Centre Gagarine)", lat: 47.0072936, lng: 28.8527195, circuit: 3, cat: "MOSAÏQUE", shortTs: "00:02", era: "1972 • Aurel David", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJfSjiYAJ9yUARKBDXq4tkG0Y?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Le plan n°2 du Short YouTube ! L'une des fresques spatiales soviétiques les plus spectaculaires d'Europe de l'Est sur le mur aveugle du centre abandonné Iouri Gagarine.", tip: "Reste dans la cour extérieure côté mosaïque. Excellent au grand-angle 0.5x avec les branches d'hiver autour.", wikiQuery: "Yuri Gagarin", danger: "Prudence sur la friche : reste à l'extérieur pour filmer la mosaïque." },
+      { id: 23, name: "Railway Workers' Palace of Culture", address: "Bulevardul Decebal 2", lat: 47.008859, lng: 28.8588851, circuit: 3, cat: "BRUTALISME", shortTs: null, era: "Shoikhet, Vaysbeyn, Lomova & Yegishin", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJwbKjHBt8yUARReHA5e8HmQ8?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Immense complexe culturel soviétique des cheminots avec sa fontaine moderniste (Valeriu Rotari) et sa façade de béton sculpté.", tip: "Glisse aussi sur l'esplanade pour un plan d'ensemble brutaliste.", wikiQuery: "Chișinău", danger: null },
+      { id: 24, name: "Gates of the City (Porțile Orașului)", address: "Bulevardul Dacia 51/1", lat: 46.9773253, lng: 28.8724393, circuit: 3, cat: "BRUTALISME", shortTs: null, era: "Porte monumentale de la capitale", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJK765u0B5yUARzn-gonepEoQ?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Les deux immenses barres en escalier encadrant le boulevard Dacia depuis l'aéroport. L'un des clichés soviétiques les plus célèbres d'Europe.", tip: "Filme aussi en arrivant en Bolt au 0.5x à travers l'arche géante, puis un dézoom arrière depuis le trottoir ! Super éclairé la nuit.", wikiQuery: "City Gates (Chișinău)", danger: null },
+      { id: 25, name: "Romanița building", address: "Str. Arheolog Ion Casian-Suruceanu 29/2", lat: 46.9907668, lng: 28.8374554, circuit: 3, cat: "BRUTALISME", shortTs: "00:07", era: "1986 • Tour circulaire 73 m", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJNa3AUAB_yUARs5m5YnZWLXU?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "La célèbre tour-marguerite (« Romashka ») vue à 00:07 du Short YouTube. Béton brut, balcons en pétales et couronne soucoupe au sommet.", tip: "Filme en contre-plongée au 0.5x depuis la lisière du parc Valea Trandafirilor pour dégager toute la silhouette.", wikiQuery: "Romanița", danger: "Immeuble résidentiel habité : respecte la tranquillité des habitants." },
+      { id: 26, name: "Eternity Memorial Complex", address: "Strada Pantelimon Halippa 5", lat: 47.008875, lng: 28.8321528, circuit: 3, cat: "MONUMENT", shortTs: null, era: "1975 • Ouvert 24h/24", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJL4vUeyd8yUARYZteLADZ160?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Pyramide monumentale de cinq fusils rouges géants convergeant vers la flamme éternelle — l'équivalent monumental du char T-34 de ta Partie 1.", tip: "Magnifique aussi au crépuscule / de nuit grâce à l'éclairage rouge et la flamme.", wikiQuery: "Eternity Memorial Complex, Chișinău", danger: null },
+      { id: 27, name: "Teleradio Moldova (TRM)", address: "Strada Miorița 1", lat: 46.9953516, lng: 28.813154, circuit: 3, cat: "BRUTALISME", shortTs: "00:11", era: "Complexe radio-TV d'État", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJsxqgMIx-yUARw7zjlWZKgwU?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Architecture brutaliste institutionnelle avec antennes et volumes lourds — ambiance guerre froide garantie.", tip: "Bon plan rapide depuis le parking extérieur si tu passes dans le secteur ouest.", wikiQuery: "TeleRadio-Moldova", danger: null },
+      { id: 28, name: "Lenin Monument (Moldexpo)", address: "Strada Ghioceilor 1", lat: 47.0161528, lng: 28.8049392, circuit: 3, cat: "MONUMENT", shortTs: null, era: "Statue historique • 24h/24", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJiw2GKdZ9yUARM_70hmtE2uE?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "La statue monumentale de Lénine déplacée dans l'enceinte du parc Moldexpo (à proximité immédiate des pavillons d'exposition soviétiques).", tip: "Passe voir aussi les pavillons de Moldexpo juste à côté (Strada Ghioceilor 1).", wikiQuery: "Moldexpo", danger: null },
+      { id: 29, name: "Mosaïque Électrification", address: "Strada Vasile Lupu 18", lat: 47.0222753, lng: 28.804743, circuit: 3, cat: "MOSAÏQUE", shortTs: "00:06", era: "1969 • Aurel David", mapUrl: "https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ5w8FFtp9yUARHu5IhCicG9o?entry=gemini&utm_source=gemini&utm_campaign=gem-default", desc: "Plan ultra-coloré à 00:06 du Short YouTube ! Mosaïque géante montrant un visage féminin, des étoiles, deux opérateurs assis à un bureau et une citation de Lénine en russe tout en haut.", tip: "Fin du Circuit 3 avant le retour rapide vers l'Hotel Iris. Lumière rasante super belle en fin de matinée ou d'après-midi.", wikiQuery: "Aurel David", danger: null }
+    ];
+
+    const CIRCUIT_COLORS = { 0: '#cc1e1e', 1: '#cc1e1e', 2: '#d4a63a', 3: '#38bdf8' };
+
+    // State & Persistence
+    const KEYS = {
+      filmed: 'chisinau_atlas_filmed_v3',
+      notes: 'chisinau_atlas_notes_v3',
+      budget: 'chisinau_atlas_budget_v3'
+    };
+
+    let filmedSet = new Set();
+    let notesMap = {};
+    let budgetItems = [];
+    let activeSpotId = 0;
+    let mapFilter = 'all';
+    let listFilter = 'ALL';
+    let galFilter = 'ALL';
+    let userGps = null;
+    let gpsMarker = null;
+    const photoCache = {};
+
+    try {
+      const f = JSON.parse(localStorage.getItem(KEYS.filmed) || '[]');
+      if (Array.isArray(f)) filmedSet = new Set(f);
+      notesMap = JSON.parse(localStorage.getItem(KEYS.notes) || '{}') || {};
+      budgetItems = JSON.parse(localStorage.getItem(KEYS.budget) || '[]') || [];
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(KEYS.filmed, JSON.stringify([...filmedSet]));
+        localStorage.setItem(KEYS.notes, JSON.stringify(notesMap));
+        localStorage.setItem(KEYS.budget, JSON.stringify(budgetItems));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, label = 'Copié !') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Impossible de copier');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Fallback SVG constructiviste unique par catégorie/spot
+    function getSvgFallback(spot) {
+      const col = CIRCUIT_COLORS[spot.circuit] || '#cc1e1e';
+      let shape = '';
+      if (spot.cat === 'MOSAÏQUE') {
+        shape = `
+          <rect x="110" y="55" width="420" height="210" fill="#1a1a1a" stroke="#ede9df" stroke-width="2"/>
+          <polygon points="130,250 320,85 510,250" fill="${col}" opacity="0.85"/>
+          <circle cx="320" cy="145" r="42" fill="#d4a63a"/>
+          <polygon points="220,250 320,145 420,250" fill="#1d4ed8" opacity="0.75"/>`;
+      } else if (spot.cat === 'MONUMENT') {
+        shape = `
+          <polygon points="320,45 250,275 290,275" fill="${col}" stroke="#ede9df" stroke-width="1.5"/>
+          <polygon points="320,45 300,275 340,275" fill="#d4a63a" opacity="0.9"/>
+          <polygon points="320,45 350,275 390,275" fill="${col}" stroke="#ede9df" stroke-width="1.5"/>`;
+      } else if (spot.id === 0) {
+        shape = `
+          <rect x="220" y="120" width="200" height="155" fill="#222" stroke="#d4a63a" stroke-width="2"/>
+          <polygon points="320,55 332,88 368,88 339,108 350,140 320,120 290,140 301,108 272,88 308,88" fill="#d4a63a"/>`;
+      } else {
+        shape = `
+          <rect x="180" y="60" width="280" height="215" fill="#222" stroke="#ede9df" stroke-width="2"/>
+          <rect x="200" y="80" width="240" height="20" fill="${col}"/>
+          <line x1="200" y1="125" x2="440" y2="125" stroke="#ede9df" stroke-width="2"/>
+          <line x1="200" y1="160" x2="440" y2="160" stroke="#9a968c" stroke-width="2"/>
+          <line x1="200" y1="195" x2="440" y2="195" stroke="#ede9df" stroke-width="2"/>
+          <line x1="200" y1="230" x2="440" y2="230" stroke="#9a968c" stroke-width="2"/>`;
+      }
+      return `<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+        <rect width="640" height="360" fill="#121212"/>
+        <rect y="275" width="640" height="85" fill="#090909"/>
+        <line x1="0" y1="275" x2="640" y2="275" stroke="${col}" stroke-width="3"/>
+        ${shape}
+        <text x="16" y="34" fill="#d4a63a" font-family="Oswald, sans-serif" font-size="18" font-weight="700" letter-spacing="2">#${spot.id} // ${spot.cat}</text>
+      </svg>`;
+    }
+
+    // Chargement asynchrone Wikipedia REST (en/ro) + Wikimedia Commons
+    async function fetchPhoto(spot) {
+      if (spot.id in photoCache) return photoCache[spot.id];
+      const q = spot.wikiQuery || spot.name;
+      for (const lang of ['en', 'ro']) {
+        try {
+          const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q.replace(/ /g, '_'))}`);
+          if (r.ok) {
+            const d = await r.json();
+            const src = d?.thumbnail?.source || d?.originalimage?.source;
+            if (src && !src.endsWith('.svg')) { photoCache[spot.id] = src; return src; }
+          }
+        } catch (e) {}
+      }
+      try {
+        const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&origin=*&generator=search&gsrnamespace=6&gsrlimit=2&prop=imageinfo&iiprop=url|thumbmime&iiurlwidth=640&format=json&gsrsearch=${encodeURIComponent(q)}`);
+        if (r.ok) {
+          const d = await r.json();
+          const pages = d?.query?.pages ? Object.values(d.query.pages) : [];
+          for (const p of pages) {
+            const info = p?.imageinfo?.[0];
+            if (info?.thumburl && (info.thumbmime || '').startsWith('image/') && !info.thumburl.endsWith('.svg')) {
+              photoCache[spot.id] = info.thumburl;
+              return info.thumburl;
+            }
+          }
+        }
+      } catch (e) {}
+      photoCache[spot.id] = null;
+      return null;
+    }
+
+    function photoInnerHtml(spot) {
+      const url = photoCache[spot.id];
+      if (url) return `<img src="${url}" alt="${spot.name}" loading="lazy" />`;
+      return `${getSvgFallback(spot)}<span class="photo-fallback-tag">SCHÉMA URSS · ZOOM</span>`;
+    }
+
+    async function preloadPhotos() {
+      for (const spot of SPOTS) {
+        fetchPhoto(spot).then(url => {
+          if (url) {
+            document.querySelectorAll(`[data-photo="${spot.id}"]`).forEach(el => {
+              el.innerHTML = `<img src="${url}" alt="${spot.name}" loading="lazy" />`;
+            });
+            if (activeSpotId === spot.id && !document.getElementById('map-drawer').classList.contains('hidden')) {
+              document.getElementById('drawer-photo').innerHTML = `<img src="${url}" alt="${spot.name}" />`;
+            }
+          }
+        });
+      }
+    }
+
+    // Distance GPS (Haversine)
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // MAP INITIALIZATION (KEYLESS OSM + DARK CSS FILTER, NO CARTO!)
+    const map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([47.018, 28.842], 13);
+
+    const tileLayers = {
+      dark: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+        className: 'dark-tiles'
+      }),
+      light: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }),
+      sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri World Imagery',
+        maxZoom: 19
+      })
+    };
+    let activeBasemap = 'dark';
+    tileLayers.dark.addTo(map);
+
+    const markers = {};
+    const routeLayer = L.layerGroup().addTo(map);
+
+    function getMapFilteredSpots() {
+      if (mapFilter === 'short') return SPOTS.filter(s => s.id === 0 || s.shortTs);
+      if (mapFilter === '1') return SPOTS.filter(s => s.id === 0 || s.circuit === 1);
+      if (mapFilter === '2') return SPOTS.filter(s => s.circuit === 2);
+      if (mapFilter === '3') return SPOTS.filter(s => s.circuit === 3 || s.id === 0);
+      return SPOTS;
+    }
+
+    function bearingDeg(a, b) {
+      const dy = b.lat - a.lat;
+      const dx = (b.lng - a.lng) * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
+      return (Math.atan2(-dy, dx) * 180) / Math.PI;
+    }
+
+    function renderMapMarkersAndRoutes() {
+      const visible = getMapFilteredSpots();
+      const visIds = new Set(visible.map(s => s.id));
+
+      SPOTS.forEach(s => {
+        const isDone = filmedSet.has(s.id);
+        const isActive = s.id === activeSpotId;
+        const isDimmed = !visIds.has(s.id);
+        const cls = `brut-pin c${s.circuit} ${isDone ? 'done' : ''} ${isActive ? 'active' : ''} ${isDimmed ? 'dimmed' : ''}`;
+        const label = s.id === 0 ? '★' : (isDone ? '✓' : s.id);
+        const size = s.id === 0 ? 28 : 24;
+
+        const icon = L.divIcon({
+          className: 'brut-pin-wrap',
+          html: `<div class="${cls}">${label}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+
+        if (!markers[s.id]) {
+          const m = L.marker([s.lat, s.lng], { icon }).addTo(map);
+          m.on('click', () => selectSpot(s.id, true));
+          markers[s.id] = m;
+        } else {
+          markers[s.id].setIcon(icon);
+          markers[s.id].setZIndexOffset(isActive ? 1000 : s.id === 0 ? 800 : isDimmed ? -100 : 0);
+        }
+      });
+
+      // Tracer les polylignes directionnelles colorées par circuit
+      routeLayer.clearLayers();
+      const drawChain = (arr, color, dashed = false) => {
+        for (let i = 0; i < arr.length - 1; i++) {
+          const a = arr[i], b = arr[i + 1];
+          L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
+            color, weight: 3, opacity: 0.9, dashArray: dashed ? '6, 6' : null
+          }).addTo(routeLayer);
+        }
+      };
+
+      if (mapFilter === 'all') {
+        drawChain([SPOTS[0], ...SPOTS.filter(s => s.circuit === 1)], '#cc1e1e');
+        drawChain([SPOTS[10], ...SPOTS.filter(s => s.circuit === 2)], '#d4a63a');
+        drawChain([SPOTS[21], ...SPOTS.filter(s => s.circuit === 3), SPOTS[0]], '#38bdf8');
+      } else if (mapFilter === 'short') {
+        drawChain(visible, '#d4a63a', true);
+      } else {
+        drawChain(visible, CIRCUIT_COLORS[Number(mapFilter)] || '#cc1e1e');
+      }
+    }
+
+    function openDrawer(spot) {
+      activeSpotId = spot.id;
+      document.getElementById('stepper-code').textContent = spot.id;
+      document.getElementById('drawer-badge').textContent = `SPOT ${spot.id} • ${spot.cat}${spot.shortTs ? ' • ★ ' + spot.shortTs : ''}`;
+      document.getElementById('drawer-title').textContent = spot.name;
+      document.getElementById('drawer-meta').textContent = `${spot.address} • ${spot.era}`;
+      document.getElementById('drawer-desc').textContent = spot.desc;
+      document.getElementById('drawer-tip').textContent = `TOURNAGE : ${spot.tip}`;
+      document.getElementById('drawer-photo').innerHTML = photoInnerHtml(spot);
+      document.getElementById('drawer-photo').onclick = () => openLightbox(spot.id);
+      document.getElementById('drawer-maps-btn').href = spot.mapUrl;
+      document.getElementById('drawer-copy-btn').onclick = () => copyText(`${spot.name}, ${spot.address}`, 'Adresse copiée pour Bolt !');
+
+      const dEl = document.getElementById('drawer-danger');
+      if (spot.danger) {
+        dEl.textContent = `⚠️ ${spot.danger}`;
+        dEl.classList.remove('hidden');
+      } else {
+        dEl.classList.add('hidden');
+      }
+
+      const distEl = document.getElementById('drawer-gps-dist');
+      if (userGps) {
+        const km = distanceKm(userGps.lat, userGps.lng, spot.lat, spot.lng);
+        distEl.textContent = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+      } else {
+        distEl.textContent = '';
+      }
+
+      const fBtn = document.getElementById('drawer-filmed-btn');
+      const done = filmedSet.has(spot.id);
+      if (spot.id === 0) {
+        fBtn.classList.add('hidden');
+      } else {
+        fBtn.classList.remove('hidden');
+        fBtn.className = `w-full py-1.5 border text-[11px] font-display font-bold cursor-pointer ${done ? 'bg-[#15803d] border-[#86efac] text-white' : 'bg-[#1f1f1f] border-[#3a3a3a] text-[#ede9df]'}`;
+        fBtn.textContent = done ? '✓ MARQUÉ COMME FILMÉ' : 'MARQUER COMME FILMÉ';
+        fBtn.onclick = () => toggleFilmed(spot.id);
+      }
+
+      document.getElementById('map-drawer').classList.remove('hidden');
+      renderMapMarkersAndRoutes();
+    }
+
+    function selectSpot(id, zoom = true) {
+      const s = SPOTS.find(x => x.id === id);
+      if (!s) return;
+      openDrawer(s);
+      if (zoom) map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 15), { duration: 0.45 });
+    }
+
+    function fitMap() {
+      const arr = getMapFilteredSpots();
+      if (!arr.length) return;
+      map.fitBounds(L.latLngBounds(arr.map(s => [s.lat, s.lng])), { padding: [36, 36] });
+    }
+
+    window.toggleFilmed = function (id) {
+      if (id === 0) return;
+      if (filmedSet.has(id)) filmedSet.delete(id);
+      else filmedSet.add(id);
+      saveState();
+      updateProgressUI();
+      renderMapMarkersAndRoutes();
+      renderList();
+      if (activeSpotId === id && !document.getElementById('map-drawer').classList.contains('hidden')) {
+        openDrawer(SPOTS.find(s => s.id === id));
+      }
+    };
+
+    function updateProgressUI() {
+      const done = filmedSet.size;
+      const pct = Math.round((done / 29) * 100);
+      document.getElementById('hdr-progress').textContent = `${done}/29 FILMÉS`;
+      document.getElementById('hdr-bar').style.width = `${pct}%`;
+    }
+
+    // Lightbox
+    window.openLightbox = function (id) {
+      const s = SPOTS.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('lb-title').textContent = `#${s.id} • ${s.name}`;
+      document.getElementById('lb-desc').textContent = s.desc;
+      document.getElementById('lb-tip').textContent = `TOURNAGE : ${s.tip}`;
+      document.getElementById('lb-maps').href = s.mapUrl;
+      document.getElementById('lb-copy').onclick = () => copyText(`${s.name}, ${s.address}`, 'Adresse copiée !');
+      const media = document.getElementById('lb-media');
+      media.innerHTML = photoCache[s.id]
+        ? `<img src="${photoCache[s.id]}" alt="${s.name}" class="max-h-[60vh] w-auto max-w-full object-contain" />`
+        : `<div class="w-full max-w-xl aspect-video">${getSvgFallback(s)}</div>`;
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    };
+    document.getElementById('lb-close').onclick = () => {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    };
+
+    // LISTE
+    function renderList() {
+      const q = (document.getElementById('list-search').value || '').toLowerCase();
+      const filtered = SPOTS.filter(s => {
+        if (listFilter === 'SHORT' && !s.shortTs) return false;
+        if (listFilter === 'BRUTALISME' && s.cat !== 'BRUTALISME') return false;
+        if (listFilter === 'MOSAÏQUE' && s.cat !== 'MOSAÏQUE') return false;
+        if (listFilter === 'MONUMENT' && s.cat !== 'MONUMENT') return false;
+        if (listFilter === 'C1' && s.circuit !== 1) return false;
+        if (listFilter === 'C2' && s.circuit !== 2) return false;
+        if (listFilter === 'C3' && s.circuit !== 3) return false;
+        if (listFilter === 'TODO' && (s.id === 0 || filmedSet.has(s.id))) return false;
+        if (q && !`${s.name} ${s.address} ${s.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('list-cards').innerHTML = filtered.map(s => {
+        const done = filmedSet.has(s.id);
+        const col = CIRCUIT_COLORS[s.circuit];
+        return `
+          <article class="bg-[#161616] border border-[#2e2e2e] flex flex-col">
+            <div class="photo-box" data-photo="${s.id}" onclick="openLightbox(${s.id})">${photoInnerHtml(s)}</div>
+            <div class="p-2.5 flex-1 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1 text-[9px] font-mono-tech">
+                    <span class="px-1.5 py-0.5 font-bold text-white" style="background:${col};">#${s.id} ${s.circuit ? 'C'+s.circuit : 'DÉPART'}</span>
+                    <span class="px-1.5 py-0.5 bg-[#222] text-[#d4a63a] border border-[#3a3a3a]">${s.cat}</span>
+                    ${s.shortTs ? `<span class="px-1.5 py-0.5 bg-[#d4a63a] text-black font-bold">★ ${s.shortTs}</span>` : ''}
+                  </div>
+                  <h3 class="font-display text-sm font-bold text-white mt-1 leading-tight">${s.name}</h3>
+                  <p class="text-[10px] font-mono-tech text-[#9a968c]">${s.address}</p>
+                </div>
+                ${s.id !== 0 ? `<button type="button" onclick="toggleFilmed(${s.id})" class="px-2 py-1 border text-[10px] font-display font-bold flex-shrink-0 cursor-pointer ${done ? 'bg-[#15803d] border-[#86efac] text-white' : 'bg-[#1f1f1f] border-[#3a3a3a] text-[#ede9df]'}">${done ? '✓ FILMÉ' : 'FILMÉ'}</button>` : ''}
+              </div>
+              ${s.danger ? `<div class="px-2 py-1 bg-[#cc1e1e]/20 border border-[#cc1e1e] text-[#ff9b9b] text-[10px] font-bold">⚠️ ${s.danger}</div>` : ''}
+              <p class="text-[11px] text-[#ede9df]/90 leading-snug">${s.desc}</p>
+              <p class="text-[10px] text-[#d4a63a] border-l-2 border-[#d4a63a] pl-2"><b>TIP :</b> ${s.tip}</p>
+              <input type="text" data-note="${s.id}" value="${(notesMap[s.id] || '').replace(/"/g, '&quot;')}" placeholder="Note perso (heure, angle, cadrage)..." class="w-full px-2 py-1 bg-[#0d0d0d] border border-[#2e2e2e] text-[10px] text-[#ede9df] outline-none focus:border-[#d4a63a]" />
+              <div class="grid grid-cols-2 gap-1.5 mt-auto pt-1">
+                <a href="${s.mapUrl}" target="_blank" rel="noopener noreferrer" class="text-center py-1.5 bg-[#cc1e1e] hover:bg-[#e62727] text-white font-display text-[10px] font-bold">GOOGLE MAPS ↗</a>
+                <button type="button" onclick="jumpToMap(${s.id})" class="py-1.5 bg-[#222] hover:bg-[#38bdf8] hover:text-black border border-[#3a3a3a] font-display text-[10px] font-bold cursor-pointer">CENTRER CARTE</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      document.querySelectorAll('[data-note]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          notesMap[inp.getAttribute('data-note')] = inp.value;
+          saveState();
+          showToast('Note sauvegardée');
+        });
+      });
+    }
+
+    window.jumpToMap = function (id) {
+      switchTab('map');
+      setTimeout(() => {
+        map.invalidateSize();
+        selectSpot(id, true);
+      }, 100);
+    };
+
+    // GALERIE
+    function renderGallery() {
+      const filtered = SPOTS.filter(s => {
+        if (galFilter === 'SHORT') return !!s.shortTs;
+        if (galFilter !== 'ALL') return s.cat === galFilter;
+        return true;
+      });
+      document.getElementById('gallery-grid').innerHTML = filtered.map(s => `
+        <div class="bg-[#161616] border border-[#2e2e2e] overflow-hidden cursor-pointer" onclick="openLightbox(${s.id})">
+          <div class="photo-box" data-photo="${s.id}">${photoInnerHtml(s)}</div>
+          <div class="p-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[9px] font-mono-tech text-[#d4a63a]">#${s.id} • ${s.cat}${s.shortTs ? ' • ★ ' + s.shortTs : ''}</div>
+              <div class="font-display text-xs font-bold text-white truncate">${s.name}</div>
+            </div>
+            <span class="w-2.5 h-2.5 flex-shrink-0" style="background:${CIRCUIT_COLORS[s.circuit]};"></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // BUDGET 20 €
+    function renderBudget() {
+      const totalEur = budgetItems.reduce((acc, it) => acc + (it.cur === 'EUR' ? it.val : it.val / MDL_RATE), 0);
+      const rem = 20 - totalEur;
+      const pct = Math.min(100, Math.round((totalEur / 20) * 100));
+      document.getElementById('budget-spent-label').textContent = `Dépensé : ${totalEur.toFixed(2).replace('.', ',')} €`;
+      const remEl = document.getElementById('budget-rem-label');
+      remEl.textContent = `Reste : ${rem.toFixed(2).replace('.', ',')} €`;
+      remEl.className = rem < 0 ? 'text-[#cc1e1e] font-bold' : 'text-[#22c55e] font-bold';
+      const bar = document.getElementById('budget-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = `h-full transition-all duration-300 ${rem < 0 ? 'bg-[#cc1e1e]' : 'bg-[#22c55e]'}`;
+
+      document.getElementById('budget-list').innerHTML = budgetItems.map((it, idx) => {
+        const eur = it.cur === 'EUR' ? it.val : it.val / MDL_RATE;
+        return `<li class="flex items-center justify-between px-2 py-1.5 bg-[#0d0d0d] border border-[#2e2e2e] text-[11px] font-mono-tech">
+          <span class="truncate pr-2">${it.name}</span>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="text-[#d4a63a]">${it.val} ${it.cur} (${eur.toFixed(2)} €)</span>
+            <button type="button" onclick="delBudget(${idx})" class="text-[#cc1e1e] font-bold cursor-pointer">✕</button>
+          </div>
+        </li>`;
+      }).join('');
+    }
+    window.delBudget = function (idx) {
+      budgetItems.splice(idx, 1);
+      saveState();
+      renderBudget();
+    };
+    document.getElementById('budget-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('exp-name').value.trim();
+      const val = parseFloat(document.getElementById('exp-val').value);
+      const cur = document.getElementById('exp-cur').value;
+      if (!name || isNaN(val)) return;
+      budgetItems.push({ name, val, cur });
+      saveState();
+      renderBudget();
+      e.target.reset();
+    });
+    document.getElementById('btn-load-demo-budget').onclick = () => {
+      budgetItems = [
+        { name: 'Bolt 3,3 km (preuve Revolut)', val: 89, cur: 'MDL' },
+        { name: 'Courses Linella', val: 96.97, cur: 'MDL' },
+        { name: 'Snack Alfa Premium', val: 38, cur: 'MDL' },
+        { name: 'Bière pression 2L', val: 60, cur: 'MDL' }
+      ];
+      saveState();
+      renderBudget();
+      showToast('Exemple budget chargé !');
+    };
+
+    // Convertisseur MDL <-> EUR
+    const cMdl = document.getElementById('conv-mdl');
+    const cEur = document.getElementById('conv-eur');
+    cMdl.addEventListener('input', () => {
+      const v = parseFloat(cMdl.value) || 0;
+      cEur.value = (v / MDL_RATE).toFixed(2);
+    });
+    cEur.addEventListener('input', () => {
+      const v = parseFloat(cEur.value) || 0;
+      cMdl.value = (v * MDL_RATE).toFixed(0);
+    });
+    document.querySelectorAll('.quick-mdl').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = parseFloat(btn.getAttribute('data-mdl'));
+        cMdl.value = m;
+        cEur.value = (m / MDL_RATE).toFixed(2);
+      });
+    });
+
+    // Légendes & hashtags
+    document.getElementById('copy-cap-fr').onclick = () => copyText("Moldavie en décembre : Chișinău bloqué dans l'époque URSS 🇲🇩❄️ Brutalisme, mosaïques géantes et monuments d'époque. Tu valides l'ambiance ?", 'Légende FR copiée !');
+    document.getElementById('copy-cap-en').onclick = () => copyText("Moldova USSR vibes — Part 2 (Chișinău) 🇲🇩❄️ Soviet brutalism, space-age mosaics, and massive monuments in the middle of winter. Would you visit?", 'Légende EN copiée !');
+    document.getElementById('copy-hashtags').onclick = () => copyText("#moldova #chisinau #ussr #brutalism #soviet #molchatdoma #easterneurope #travel #fyp", 'Hashtags copiés !');
+
+    // Export / Reset
+    document.getElementById('btn-export-txt').onclick = () => {
+      const txt = SPOTS.map(s => `[${filmedSet.has(s.id) ? 'X' : ' '}] #${s.id} ${s.name} — ${s.address}`).join('\n');
+      copyText(txt, 'Checklist complète copiée !');
+    };
+    document.getElementById('btn-reset-all').onclick = () => {
+      filmedSet.clear();
+      notesMap = {};
+      budgetItems = [];
+      saveState();
+      updateProgressUI();
+      renderMapMarkersAndRoutes();
+      renderList();
+      renderBudget();
+      showToast('Données réinitialisées');
+    };
+
+    // Switch Tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const isAct = b.getAttribute('data-tab') === tab;
+        if (b.closest('#desktop-nav')) {
+          b.className = `nav-btn px-3 py-1.5 text-xs font-display font-bold border cursor-pointer ${isAct ? 'border-[#cc1e1e] bg-[#cc1e1e] text-white' : 'border-[#2e2e2e] bg-[#161616] text-[#ede9df]'}`;
+        } else {
+          b.className = `nav-btn flex-1 py-2.5 text-[11px] font-display font-bold border-l border-[#2e2e2e] ${isAct ? 'bg-[#cc1e1e] text-white' : 'bg-[#121212] text-[#ede9df]'}`;
+        }
+      });
+      if (tab === 'map') setTimeout(() => map.invalidateSize(), 100);
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+
+    // Contrôles Carte
+    document.querySelectorAll('.map-fbtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mapFilter = btn.getAttribute('data-mapfilter');
+        document.querySelectorAll('.map-fbtn').forEach(b => b.classList.remove('bg-[#cc1e1e]', 'text-white'));
+        btn.classList.add('bg-[#cc1e1e]', 'text-white');
+        renderMapMarkersAndRoutes();
+        fitMap();
+      });
+    });
+
+    document.getElementById('btn-layer-toggle').onclick = () => {
+      document.getElementById('legend-panel').classList.add('hidden');
+      document.getElementById('layer-menu').classList.toggle('hidden');
+    };
+    document.getElementById('btn-legend-toggle').onclick = () => {
+      document.getElementById('layer-menu').classList.add('hidden');
+      document.getElementById('legend-panel').classList.toggle('hidden');
+    };
+    document.getElementById('btn-legend-close').onclick = () => document.getElementById('legend-panel').classList.add('hidden');
+
+    document.querySelectorAll('.basemap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-basemap');
+        if (mode === activeBasemap) return;
+        map.removeLayer(tileLayers[activeBasemap]);
+        tileLayers[mode].addTo(map);
+        activeBasemap = mode;
+        document.querySelectorAll('.basemap-btn').forEach(b => {
+          b.className = 'basemap-btn w-full text-left px-2 py-1.5 text-[11px] font-bold bg-[#1f1f1f] text-[#ede9df] hover:bg-[#2a2a2a] cursor-pointer';
+        });
+        btn.className = 'basemap-btn w-full text-left px-2 py-1.5 text-[11px] font-bold bg-[#cc1e1e] text-white cursor-pointer';
+        document.getElementById('layer-menu').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('btn-drawer-close').onclick = () => document.getElementById('map-drawer').classList.add('hidden');
+    document.getElementById('btn-fit').onclick = fitMap;
+
+    document.getElementById('btn-gps').onclick = () => {
+      if (!navigator.geolocation) {
+        showToast('GPS non supporté sur ce navigateur');
+        return;
+      }
+      showToast('Recherche GPS...');
+      navigator.geolocation.getCurrentPosition(pos => {
+        userGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (gpsMarker) gpsMarker.setLatLng([userGps.lat, userGps.lng]);
+        else {
+          gpsMarker = L.marker([userGps.lat, userGps.lng], {
+            icon: L.divIcon({ className: 'gps-dot-wrap', html: '<div class="gps-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] })
+          }).addTo(map);
+        }
+        map.flyTo([userGps.lat, userGps.lng], 15, { duration: 0.5 });
+        showToast('Position GPS activée');
+        if (!document.getElementById('map-drawer').classList.contains('hidden')) {
+          openDrawer(SPOTS.find(s => s.id === activeSpotId));
+        }
+      }, () => showToast('Autorise la localisation GPS'));
+    };
+
+    function stepMap(delta) {
+      const arr = getMapFilteredSpots();
+      if (!arr.length) return;
+      let idx = arr.findIndex(s => s.id === activeSpotId);
+      idx = idx === -1 ? 0 : (idx + delta + arr.length) % arr.length;
+      selectSpot(arr[idx].id, true);
+    }
+    document.getElementById('btn-prev').onclick = () => stepMap(-1);
+    document.getElementById('btn-next').onclick = () => stepMap(1);
+
+    // Filtres Liste & Galerie
+    document.getElementById('list-search').addEventListener('input', renderList);
+    document.querySelectorAll('.lf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        listFilter = btn.getAttribute('data-lf');
+        document.querySelectorAll('.lf-btn').forEach(b => b.classList.remove('bg-[#cc1e1e]', 'text-white'));
+        btn.classList.add('bg-[#cc1e1e]', 'text-white');
+        renderList();
+      });
+    });
+    document.querySelectorAll('.gf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        galFilter = btn.getAttribute('data-gf');
+        document.querySelectorAll('.gf-btn').forEach(b => b.classList.remove('bg-[#cc1e1e]', 'text-white'));
+        btn.classList.add('bg-[#cc1e1e]', 'text-white');
+        renderGallery();
+      });
+    });
+
+    // Init
+    renderMapMarkersAndRoutes();
+    renderList();
+    renderGallery();
+    renderBudget();
+    updateProgressUI();
+    setTimeout(fitMap, 120);
+    preloadPhotos();
+    window.addEventListener('resize', () => map.invalidateSize());
+  </script>
+</body>
+</html>
