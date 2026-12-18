@@ -127,7 +127,8 @@
     return route;
   }
 
-  state.plus = Object.assign({ scope: 'unfilmed', mode: 'mixte', from: 'hotel', loop: false }, state.plus || {});
+  state.plus = Object.assign({ scope: 'unfilmed', mode: 'mixte', from: 'hotel', loop: false, skip: [] }, state.plus || {});
+  if (!Array.isArray(state.plus.skip)) state.plus.skip = [];
   let gpsPos = null, optLayer = L.layerGroup().addTo(map);
 
   const sel = 'px-2 py-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] text-xs text-[#ede9df] outline-none w-full';
@@ -159,7 +160,7 @@
   $('#op-scope').value = state.plus.scope; $('#op-mode').value = state.plus.mode;
   $('#op-from').value = state.plus.from; $('#op-loop').checked = state.plus.loop;
 
-  function pick() {
+  function pool() {
     const o = state.plus, nf = p => !state.filmed.includes(p.id);
     return PLACES.filter(p => p.id !== 0 && (
       o.scope === 'all' ? true :
@@ -167,6 +168,45 @@
       o.scope === 'short' ? p.cat === 'short' && nf(p) :
       (p.cat === 'short' || p.cat === 'mosaic') && nf(p)));
   }
+
+  const skipSet = () => new Set(state.plus.skip);
+  const pick = () => { const s = skipSet(); return pool().filter(p => !s.has(p.id)); };
+
+  // ----- liste avec cases à cocher + miniatures -----
+  const thumb = p => `<img data-ph="${p.id}" alt="" onclick="openDetail(${p.id})" class="w-14 h-14 rounded-lg object-cover bg-[#292c35] flex-shrink-0">`;
+  const rowHtml = (p, label, info, on) => `
+    <div class="flex items-center gap-2 p-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] text-[11px] ${on ? '' : 'opacity-50'}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="urssTog(${p.id})" class="w-5 h-5 accent-[#e0ae3f] flex-shrink-0">
+      ${thumb(p)}
+      <div class="flex-1 min-w-0">
+        <div class="font-mono-tech text-[#e0ae3f]">${label}</div>
+        <button type="button" class="block w-full text-left truncate text-[#ede9df]" onclick="focusOnMap(${p.id})">${p.name}</button>
+        <div class="font-mono-tech text-gray-400 truncate">${info}</div>
+      </div>
+    </div>`;
+  const bcls = 'flex-1 py-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] text-[11px] font-bold text-[#ede9df]';
+  const ctrl = `<div class="flex gap-2"><button type="button" class="${bcls}" onclick="urssAll(true)">Tout cocher</button><button type="button" class="${bcls}" onclick="urssAll(false)">Tout décocher</button></div>`;
+  const excl = () => { const s = skipSet(); return pool().filter(p => s.has(p.id)).map(p => rowHtml(p, '—', 'exclu : décoché', false)).join(''); };
+
+  let tq = [], busy = 0;
+  function pump() { while (busy < 3 && tq.length) { busy++; tq.shift()().catch(() => {}).finally(() => { busy--; pump(); }); } }
+  function loadThumbs(root) {
+    tq = [];
+    root.querySelectorAll('img[data-ph]').forEach(img => {
+      const p = PLACES.find(x => x.id == img.dataset.ph);
+      tq.push(() => getPhotos(p).then(l => { if (l[0] && img.isConnected) img.src = l[0].src.replace('/700px-', '/250px-'); }));
+    });
+    pump();
+  }
+  function syncMarkers() {
+    const s = skipSet();
+    PLACES.forEach(p => {
+      const m = markers[p.id]; if (!m) return;
+      if (s.has(p.id)) { if (map.hasLayer(m)) map.removeLayer(m); } else if (!map.hasLayer(m)) m.addTo(map);
+    });
+  }
+  window.urssTog = id => { const s = state.plus.skip, i = s.indexOf(id); if (i < 0) s.push(id); else s.splice(i, 1); saveState(); compute(); renderMap(); };
+  window.urssAll = on => { state.plus.skip = on ? [] : pool().map(p => p.id); saveState(); compute(); renderMap(); };
 
   const mapsUrl = (seq, mode) => {
     const w = seq.slice(1, -1).map(ll).join('|');
@@ -178,7 +218,7 @@
     const start = o.from === 'gps' && gpsPos ? { id: -1, name: 'Ma position', ...gpsPos } : PLACES[0];
     const pts = pick();
     optLayer.clearLayers();
-    if (!pts.length) { out.innerHTML = '<div class="text-xs text-gray-400 py-2">Rien à filmer dans cette sélection.</div>'; return; }
+    if (!pts.length) { out.innerHTML = '<div class="text-xs text-gray-400 py-2">Rien de coché : coche des spots pour recalculer.</div>' + ctrl + '<div class="space-y-1.5">' + excl() + '</div>'; loadThumbs(out); return; }
     const route = solve(start, pts, o.loop), seq = [start, ...route, ...(o.loop ? [start] : [])];
     let km = 0, min = 0, bolts = 0;
     const rows = seq.slice(1).map((p, i) => {
@@ -199,19 +239,15 @@
         ${chunks.map((c, i) => `<a target="_blank" rel="noopener" href="${mapsUrl(c, gm)}" class="py-2 rounded-lg bg-[#d92626] text-white text-[11px] font-bold text-center">Maps — segment ${i + 1}/${chunks.length}</a>`).join('')}
         <button type="button" id="op-show" class="py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] text-[11px] font-bold text-[#ede9df]">Voir sur la carte</button>
       </div>
-      <div class="space-y-1">${rows.map((r, i) => `
-        <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] text-[11px]">
-          <span class="w-5 text-center font-mono-tech text-[#e0ae3f]">${r.back ? '↩' : i + 1}</span>
-          <button type="button" class="flex-1 text-left truncate text-[#ede9df]" onclick="focusOnMap(${r.p.id})">${r.p.name}</button>
-          <span class="font-mono-tech text-gray-400 flex-shrink-0">${r.bolt ? '🚕' : '🚶'} ${r.d.toFixed(1)} km</span>
-          ${r.back ? '' : `<button type="button" class="px-1.5 text-[#4ade80] font-bold" onclick="toggleFilmed(${r.p.id})">${state.filmed.includes(r.p.id) ? '✓' : '○'}</button>`}
-        </div>`).join('')}</div>
+      ${ctrl}
+      <div class="space-y-1.5">${rows.map((r, i) => rowHtml(r.p, r.back ? '↩ retour' : i + 1, `${r.bolt ? '🚕' : '🚶'} ${r.d.toFixed(1)} km`, true)).join('')}${excl()}</div>
       <div class="text-[9px] text-gray-500">Distances estimées à vol d'oiseau ×1,3 : Google Maps recalcule le trajet réel. Les segments partent chacun du dernier arrêt du précédent.</div>`;
+    loadThumbs(out);
     $('#op-show').onclick = () => { setTab('map'); setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(seq.map(p => [p.lat, p.lng])), { padding: [40, 40] }); }, 160); };
   }
 
   function onChange() {
-    state.plus = { scope: $('#op-scope').value, mode: $('#op-mode').value, from: $('#op-from').value, loop: $('#op-loop').checked };
+    state.plus = { scope: $('#op-scope').value, mode: $('#op-mode').value, from: $('#op-from').value, loop: $('#op-loop').checked, skip: state.plus.skip };
     saveState();
     if (state.plus.from === 'gps' && !gpsPos) {
       if (!navigator.geolocation) { showToast('GPS indisponible.'); return compute(); }
@@ -222,6 +258,9 @@
     } else compute();
   }
   ['#op-scope', '#op-mode', '#op-from', '#op-loop'].forEach(s => $(s).addEventListener('change', onChange));
+
+  const origRender = window.renderMap;
+  window.renderMap = function () { origRender(); syncMarkers(); };
 
   // Recalcule quand on coche « filmé » ailleurs dans l'appli
   const origUI = window.updateAllUI;
