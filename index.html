@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CHIȘINĂU URSS — CARTE & TOURNAGE (v2)</title>
+  <title>CHIȘINĂU URSS — CARTE & TOURNAGE (v3)</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,15 +19,15 @@
 
   <style>
     :root {
-      --bg: #0c0d10;
-      --card: #14161b;
-      --card-elev: #1b1e25;
-      --border: #272b34;
-      --red: #ff2424;
-      --gold: #ffcf24;
-      --green: #24c35d;
-      --cyan: #38bdf8;
-      --text: #f3f4f6;
+      --bg: #0d0e11;
+      --card: #15171c;
+      --card-elev: #1d2028;
+      --border: #292c35;
+      --red: #d92626;
+      --gold: #e0ae3f;
+      --blue: #2b82d9;
+      --green: #1f9d55;
+      --text: #ede9df;
       --muted: #9ca3af;
     }
 
@@ -52,102 +52,82 @@
     }
 
     /* Scrollbars discrètes */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--red); }
 
-    /* Leaflet dark theme overrides */
+    /* Leaflet thème brutaliste sombre */
     .leaflet-container {
-      background: #0c0d10 !important;
+      background: #0d0e11 !important;
       font-family: 'Space Grotesk', sans-serif !important;
     }
-    .osm-dark-fallback {
-      filter: invert(100%) hue-rotate(180deg) brightness(0.9) contrast(1.12) saturate(0.2);
+
+    /* Filtre sombre appliqué UNIQUEMENT à la couche tuiles Esri World Street Map */
+    .tile-dark-filter {
+      filter: invert(93%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(65%);
     }
+
     .leaflet-control-zoom a {
-      background: #14161b !important;
-      color: #f3f4f6 !important;
-      border-color: #272b34 !important;
+      background: #15171c !important;
+      color: #ede9df !important;
+      border-color: #292c35 !important;
       border-radius: 8px !important;
       margin-bottom: 4px !important;
     }
     .leaflet-control-zoom a:hover {
-      background: #272b34 !important;
-      color: #ffcf24 !important;
+      background: #292c35 !important;
+      color: #e0ae3f !important;
     }
     .leaflet-control-attribution {
-      background: rgba(12, 13, 16, 0.85) !important;
-      color: #6b7280 !important;
+      background: rgba(13, 14, 17, 0.85) !important;
+      color: #9ca3af !important;
       font-size: 9px !important;
       border-radius: 4px 0 0 0;
     }
-    .leaflet-control-attribution a { color: #9ca3af !important; }
+    .leaflet-control-attribution a { color: #ede9df !important; }
 
-    /* Popups Leaflet personnalisés */
-    .leaflet-popup-content-wrapper {
-      background: #14161b !important;
-      color: #f3f4f6 !important;
-      border: 1px solid #272b34 !important;
-      border-radius: 12px !important;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8) !important;
-      padding: 0 !important;
-    }
-    .leaflet-popup-content {
-      margin: 0 !important;
-      min-width: 245px;
-      max-width: 280px;
-    }
-    .leaflet-popup-tip {
-      background: #14161b !important;
-      border: 1px solid #272b34 !important;
-    }
-    .leaflet-popup-close-button {
-      color: #9ca3af !important;
-      top: 8px !important;
-      right: 8px !important;
-      font-size: 16px !important;
-    }
-    .leaflet-popup-close-button:hover { color: #ff2424 !important; }
-
-    /* Marqueurs numérotés */
+    /* Marqueurs personnalisés */
     .pin-wrap { background: transparent; border: none; }
     .pin-badge {
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      border: 2px solid #0c0d10;
+      border: 2px solid #0d0e11;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.75);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.78);
       transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
     }
-    .pin-base {
-      width: 30px;
-      height: 30px;
+    .pin-base { background: #2b82d9; color: #ffffff; }
+    .pin-start {
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
-      background: #38bdf8;
-      color: #082f49;
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28), 0 4px 12px rgba(0,0,0,0.8);
+      background: #2b82d9;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 4px rgba(43, 130, 217, 0.35), 0 4px 12px rgba(0,0,0,0.85);
+      font-size: 13px;
     }
-    .pin-short { background: #ff2424; color: #ffffff; }
-    .pin-mosaic { background: #ffcf24; color: #111111; }
-    .pin-bonus { background: #24c35d; color: #052e16; }
-    .pin-periph { background: #38bdf8; color: #082f49; }
+    .pin-short { background: #d92626; color: #ffffff; }
+    .pin-mosaic { background: #e0ae3f; color: #111111; }
+    .pin-bonus { background: #1f9d55; color: #ffffff; }
     .pin-done {
-      background: #16a34a !important;
+      background: #1f9d55 !important;
       color: #ffffff !important;
       border-color: #86efac !important;
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .pin-active {
       transform: scale(1.28);
-      box-shadow: 0 0 0 2px #fff, 0 0 0 5px rgba(255, 36, 36, 0.55) !important;
+      box-shadow: 0 0 0 2px #ede9df, 0 0 0 5px rgba(217, 38, 38, 0.6) !important;
+      z-index: 999 !important;
     }
 
     /* Point GPS */
@@ -157,7 +137,7 @@
       height: 14px;
       border-radius: 9999px;
       background: #38bdf8;
-      border: 2.5px solid #fff;
+      border: 2.5px solid #ffffff;
       position: relative;
       box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35);
     }
@@ -174,60 +154,20 @@
       100% { transform: scale(2.1); opacity: 0; }
     }
 
-    /* Layout responsive : Mobile (barre en bas) / Desktop (panneau latéral) */
-    #shell {
-      display: flex;
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      overflow: hidden;
-      flex-direction: row;
-    }
-    #side-panel {
-      width: 440px;
-      max-width: 46vw;
-      height: 100%;
-      background: #0c0d10;
-      border-right: 1px solid #272b34;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-    #map-area {
-      flex: 1 1 auto;
-      height: 100%;
-      position: relative;
-      min-width: 0;
-    }
-
-    @media (max-width: 899px) {
-      #shell { flex-direction: column; }
-      #side-panel {
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        border-right: none;
-      }
-      body[data-mobile-tab="map"] #side-panel { display: none; }
-      body[data-mobile-tab="map"] #map-area { display: block; width: 100%; height: 100%; }
-      body:not([data-mobile-tab="map"]) #map-area { display: none; }
-      body:not([data-mobile-tab="map"]) #side-panel { display: flex; }
-    }
-
     /* Toast */
     #toast {
       position: fixed;
-      bottom: 78px;
+      top: 108px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #14161b;
-      border: 1px solid #ffcf24;
-      color: #f3f4f6;
+      transform: translateX(-50%) translateY(-10px);
+      background: #15171c;
+      border: 1px solid #e0ae3f;
+      color: #ede9df;
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
       z-index: 3000;
       opacity: 0;
       pointer-events: none;
@@ -239,321 +179,341 @@
     }
   </style>
 </head>
-<body class="flex flex-col h-screen w-screen bg-[#0c0d10] text-gray-100" data-mobile-tab="map">
+<body class="flex flex-col h-screen w-screen bg-[#0d0e11] text-[#ede9df]">
 
-  <!-- EN-TÊTE -->
-  <header class="flex-shrink-0 bg-[#14161b] border-b border-[#272b34] px-3 py-2.5 sm:px-4 z-30">
+  <!-- EN-TÊTE COMPACT -->
+  <header class="flex-shrink-0 bg-[#15171c] border-b border-[#292c35] px-3 py-2 sm:px-4 z-30">
     <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#ff2424]/15 border border-[#ff2424]/45 flex items-center justify-center flex-shrink-0">
-          <svg class="w-4 h-4 text-[#ff2424]" viewBox="0 0 24 24" fill="currentColor">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-[#d92626]/20 border border-[#d92626]/60 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-[#d92626]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white truncate">
-            CHIȘINĂU URSS <span class="text-[#ff2424]">—</span> CARTE &amp; TOURNAGE <span class="text-[#ffcf24] font-mono-tech">(v2)</span>
-          </h1>
-          <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono-tech mt-0.5">
-            <span id="hdr-places-count" class="text-[#24c35d] font-semibold">0 / 38 lieux</span>
-            <span class="text-gray-600">•</span>
-            <span id="hdr-short-count" class="text-[#ff2424] font-semibold">10/14 + 1? plans Short</span>
-            <span class="hidden sm:inline text-gray-600">•</span>
-            <span class="hidden sm:inline text-gray-400">18 déc. 2026</span>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#ede9df] truncate">CHIȘINĂU URSS</h1>
+            <span class="text-[9px] font-mono-tech px-1 py-0.5 rounded bg-[#e0ae3f]/20 text-[#e0ae3f] font-bold">v3</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="hdr-count" class="text-[10px] font-mono-tech font-bold text-[#1f9d55]">0 / 41 filmés</span>
+            <div class="w-16 sm:w-28 h-1.5 rounded-full bg-[#0d0e11] border border-[#292c35] overflow-hidden">
+              <div id="hdr-bar" class="h-full bg-[#1f9d55] transition-all duration-300" style="width: 0%;"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Barre de progression compacte -->
-      <div class="flex flex-col items-end gap-1 flex-shrink-0">
-        <div class="w-20 sm:w-28 h-2 rounded-full bg-[#0c0d10] border border-[#272b34] overflow-hidden">
-          <div id="hdr-progress-bar" class="h-full bg-[#24c35d] transition-all duration-300" style="width: 0%;"></div>
-        </div>
-        <button type="button" id="btn-ext-quick" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded border border-[#272b34] bg-[#0c0d10] text-gray-300 hover:border-[#ffcf24] transition">
-          Extérieur seul : OFF
-        </button>
-      </div>
+      <button type="button" id="btn-ext-toggle" class="px-2.5 py-1.5 rounded-lg border border-[#292c35] bg-[#0d0e11] text-[10px] font-mono-tech font-bold text-gray-300 hover:border-[#d92626] transition flex-shrink-0">
+        Extérieur seul : OFF
+      </button>
     </div>
   </header>
 
-  <!-- CONTENU PRINCIPAL (SIDEBAR DESKTOP + CARTE) -->
-  <div id="shell">
-    <!-- Panneau latéral (Desktop) / Vue principale onglets (Mobile) -->
-    <aside id="side-panel">
-      <!-- Onglets Desktop (masqués sur mobile où la barre est en bas) -->
-      <nav class="hidden md:grid grid-cols-4 border-b border-[#272b34] bg-[#14161b] flex-shrink-0" id="desktop-tabs">
-        <button type="button" data-tab="map" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-[#ff2424] text-white bg-[#1b1e25]">Carte</button>
-        <button type="button" data-tab="routes" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-white">Parcours</button>
-        <button type="button" data-tab="short" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-white">Short YT</button>
-        <button type="button" data-tab="shoot" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-white">Tournage</button>
-      </nav>
+  <!-- 4 ONGLETS EN HAUT (pour ne pas être gêné par le bouton flottant iOS en bas-centre) -->
+  <nav class="flex-shrink-0 grid grid-cols-4 bg-[#15171c] border-b border-[#292c35] z-30" id="top-tabs">
+    <button type="button" data-tab="map" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-[#d92626] text-[#ede9df] bg-[#1d2028] transition">Carte</button>
+    <button type="button" data-tab="routes" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-[#ede9df] transition">Parcours</button>
+    <button type="button" data-tab="short" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-[#ede9df] transition">Short YT</button>
+    <button type="button" data-tab="tools" class="tab-btn py-2.5 text-[11px] font-bold border-b-2 border-transparent text-gray-400 hover:text-[#ede9df] transition">Outils</button>
+  </nav>
 
-      <!-- Contenu scrollable des onglets -->
-      <div class="flex-1 overflow-y-auto p-3 space-y-3" id="panel-content">
-        <!-- 1. Liste / Filtres Carte (visible sur Desktop dans l'onglet Carte) -->
-        <div id="pane-map" class="tab-pane space-y-3">
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl p-2.5 space-y-2">
-            <input
-              type="text"
-              id="search-input"
-              placeholder="Rechercher un lieu, une rue, une mosaïque..."
-              class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-[#272b34] focus:border-[#ffcf24] outline-none text-xs text-white placeholder-gray-500"
-            />
-            <div class="flex flex-wrap gap-1.5" id="cat-filters">
-              <button type="button" data-cat="all" class="cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#ff2424] text-white">Tous (38)</button>
-              <button type="button" data-cat="short" class="cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#0c0d10] border border-[#ff2424]/50 text-[#ff6b6b]">Short YT</button>
-              <button type="button" data-cat="mosaic" class="cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#0c0d10] border border-[#ffcf24]/50 text-[#ffcf24]">Mosaïques</button>
-              <button type="button" data-cat="bonus" class="cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#0c0d10] border border-[#24c35d]/50 text-[#24c35d]">Bonus &amp; Parc</button>
-              <button type="button" data-cat="periph" class="cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#0c0d10] border border-[#38bdf8]/50 text-[#38bdf8]">Périphérie</button>
-            </div>
-          </div>
-          <div id="map-places-list" class="space-y-2 pb-16 md:pb-4"></div>
-        </div>
+  <!-- ZONE PRINCIPALE -->
+  <main class="flex-1 relative min-h-0 overflow-hidden">
 
-        <!-- 2. Onglet Parcours (3 itinéraires Google Maps vérifiés) -->
-        <div id="pane-routes" class="tab-pane hidden space-y-3 pb-16 md:pb-4">
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <h2 class="text-xs font-bold text-[#ffcf24] uppercase tracking-wider">Progression globale</h2>
-              <span id="routes-progress-text" class="text-xs font-mono-tech font-bold text-[#24c35d]">0 / 38</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-[#0c0d10] border border-[#272b34] overflow-hidden">
-              <div id="routes-progress-bar" class="h-full bg-[#24c35d] transition-all duration-300" style="width: 0%;"></div>
-            </div>
-            <p class="text-[11px] text-gray-400">Sélectionne une boucle ci-dessous pour ouvrir l'itinéraire complet directement dans l'application Google Maps.</p>
-          </div>
-          <div id="routes-cards" class="space-y-3"></div>
-        </div>
-
-        <!-- 3. Onglet Short YT (@tjarchitecture) -->
-        <div id="pane-short" class="tab-pane hidden space-y-3 pb-16 md:pb-4">
-          <div class="bg-[#14161b] border border-[#ff2424]/50 rounded-xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-[#ff2424]/20 text-[#ff6b6b] font-bold">@tjarchitecture</span>
-              <span class="text-[10px] font-mono-tech text-[#ffcf24]">Sudno — Molchat Doma</span>
-            </div>
-            <h2 class="text-sm font-bold text-white">Tableau de bord — 14 plans du Short</h2>
-            <p class="text-[11px] text-gray-300">
-              <strong class="text-[#24c35d]">10 confirmés</strong> •
-              <strong class="text-[#ffcf24]">1 très probable (00:06)</strong> •
-              <strong class="text-[#ff2424]">3 restants à chasser</strong> (sans faux pins sur la carte).
-            </p>
-          </div>
-
-          <!-- Chasse aux 3 plans restants -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#ffcf24]">🎯 Chasse aux 3 plans restants</h3>
-              <span id="hunt-counter" class="text-[10px] font-mono-tech text-gray-400">0 / 3 trouvés</span>
-            </div>
-            <div id="hunt-cards" class="space-y-2.5"></div>
-          </div>
-
-          <!-- Liste des 11 plans identifiés / probables -->
-          <div class="space-y-2 pt-2 border-t border-[#272b34]">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#ff2424]">✅ Plans confirmés &amp; match probable (11)</h3>
-            <div id="short-confirmed-list" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <!-- 4. Onglet Tournage & Notes -->
-        <div id="pane-shoot" class="tab-pane hidden space-y-3 pb-16 md:pb-4">
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl p-3 space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-[#ffcf24]">Rappels terrain — 18 déc. 2026</h2>
-            <ul class="space-y-2 text-[11px] text-gray-300 leading-relaxed">
-              <li class="flex gap-2"><span class="text-[#ff2424] font-bold">▸</span><span><strong class="text-white">Signature caméra :</strong> panoramique continu de <strong>droite à gauche</strong> sur toutes les façades (cuts de 0,8 à 1,2 s).</span></li>
-              <li class="flex gap-2"><span class="text-[#ffcf24] font-bold">▸</span><span><strong class="text-white">Café Guguță (00:03) :</strong> reste sur les marches extérieures, contre-plongée de biais pour aligner les 3 auvents coniques bruns, la porte rouge et les grilles en fer forgé. Enchaîne la <strong>Fleur de Pierre</strong> juste à côté.</span></li>
-              <li class="flex gap-2"><span class="text-[#38bdf8] font-bold">▸</span><span><strong class="text-white">Lumière &amp; froid :</strong> lumière basse d'hiver (nuit vers ~16h15). Garde tes batteries téléphone/caméra au chaud dans une poche intérieure.</span></li>
-            </ul>
-          </div>
-
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl p-3 space-y-2.5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Filtres &amp; Actions rapides</h3>
-            <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#0c0d10] border border-[#272b34] cursor-pointer">
-              <div>
-                <div class="text-xs font-bold text-white">Extérieur uniquement</div>
-                <div class="text-[10px] text-gray-400">Filtre les lieux fermés / abandonnés (Café Guguță, Hôtel Cosmos, Hôtelul Național, TRM).</div>
-              </div>
-              <input type="checkbox" id="chk-exterior" class="w-4 h-4 accent-[#ff2424]" />
-            </label>
-
-            <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#0c0d10] border border-[#272b34] cursor-pointer">
-              <div>
-                <div class="text-xs font-bold text-white">Afficher les polylignes</div>
-                <div class="text-[10px] text-gray-400">Tracés pointillés des 3 boucles sur la carte.</div>
-              </div>
-              <input type="checkbox" id="chk-polylines" checked class="w-4 h-4 accent-[#38bdf8]" />
-            </label>
-
-            <button type="button" id="btn-export-notes" class="w-full py-2.5 px-3 rounded-lg bg-[#ffcf24] hover:bg-[#ffd952] text-[#0c0d10] text-xs font-bold transition">
-              Copier le rapport &amp; notes de repérage (incl. 3 plans)
-            </button>
-
-            <button type="button" id="btn-reset-checks" class="w-full py-2.5 px-3 rounded-lg bg-[#0c0d10] hover:bg-[#ff2424] border border-[#ff2424]/60 text-[#ff6b6b] hover:text-white text-xs font-bold transition">
-              Réinitialiser toutes les coches
-            </button>
-          </div>
-
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl p-3 space-y-1.5 text-[11px] text-gray-400">
-            <div class="font-bold text-white text-xs">Note sur les adresses vérifiées</div>
-            <p>• La tour &amp; siège <strong>Moldtelecom</strong> (00:11) se trouve bien au <strong>n°10 bd. Ștefan cel Mare</strong> (boutique n°12), et non au n°4 qui correspond à l'<strong>Hôtelul Național</strong>.</p>
-            <p>• Aucun faux pin n'a été placé pour les 3 plans encore inconnus (<code>00:05</code>, <code>00:08</code>, <code>00:10</code>) : utilise l'onglet <strong>Short YT</strong> pour noter leur adresse exacte.</p>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Zone Carte Leaflet -->
-    <section id="map-area">
+    <!-- ONGLET 1 : CARTE -->
+    <section id="tab-map" class="tab-pane w-full h-full relative">
       <div id="map" class="w-full h-full"></div>
 
-      <!-- Légende compacte haut-droite -->
-      <div class="absolute top-3 right-3 z-[400] bg-[#14161b]/95 backdrop-blur border border-[#272b34] rounded-xl px-2.5 py-2 shadow-xl text-[10px] space-y-1 pointer-events-none">
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] border border-white inline-block"></span><span class="text-gray-200">Départ / Périphérie</span></div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#ff2424] inline-block"></span><span class="text-gray-200">Short YT (10+1?)</span></div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#ffcf24] inline-block"></span><span class="text-gray-200">Mosaïques URSS</span></div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#24c35d] inline-block"></span><span class="text-gray-200">Bonus &amp; Parc</span></div>
+      <!-- Sélecteur compact des 5 fonds de carte (haut gauche) -->
+      <div class="absolute top-2.5 left-12 z-[400] flex items-center gap-1 bg-[#15171c]/95 backdrop-blur border border-[#292c35] rounded-xl p-1 shadow-xl">
+        <button type="button" data-layer="sombre" class="layer-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-[#d92626] text-white transition">Sombre</button>
+        <button type="button" data-layer="jour" class="layer-btn px-2 py-1 rounded-lg text-[10px] font-bold text-gray-300 hover:text-white transition">Jour</button>
+        <button type="button" data-layer="gris" class="layer-btn px-2 py-1 rounded-lg text-[10px] font-bold text-gray-300 hover:text-white transition">Gris</button>
+        <button type="button" data-layer="osm" class="layer-btn px-2 py-1 rounded-lg text-[10px] font-bold text-gray-300 hover:text-white transition">OSM</button>
+        <button type="button" data-layer="sat" class="layer-btn px-2 py-1 rounded-lg text-[10px] font-bold text-gray-300 hover:text-white transition">Sat</button>
       </div>
 
-      <!-- Boutons flottants bas de carte -->
-      <div class="absolute bottom-4 left-3 right-3 z-[400] flex items-center justify-between gap-2 pointer-events-none">
-        <button type="button" id="btn-gps" class="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#14161b]/95 border border-[#38bdf8]/60 text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#082f49] text-xs font-bold shadow-xl transition">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-          </svg>
-          <span>Ma position GPS</span>
+      <!-- Légende repliable (haut droite, fermée par défaut sur mobile < 640px) -->
+      <div class="absolute top-2.5 right-2.5 z-[400] flex flex-col items-end gap-1.5">
+        <button type="button" id="btn-legend-toggle" class="px-2.5 py-1.5 rounded-xl bg-[#15171c]/95 backdrop-blur border border-[#292c35] text-[10px] font-bold text-[#e0ae3f] shadow-xl">
+          Légende ▾
         </button>
+        <div id="legend-box" class="hidden sm:block bg-[#15171c]/95 backdrop-blur border border-[#292c35] rounded-xl px-2.5 py-2 shadow-xl text-[10px] space-y-1">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2b82d9] border border-white inline-block"></span><span>Départ (0) / Périph.</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#d92626] inline-block"></span><span>Short YT (10+1?)</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#e0ae3f] inline-block"></span><span>Mosaïques URSS</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#1f9d55] inline-block"></span><span>Bonus / Filmé</span></div>
+        </div>
+      </div>
 
-        <button type="button" id="btn-fit-all" class="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#14161b]/95 border border-[#272b34] text-gray-100 hover:border-[#ffcf24] text-xs font-bold shadow-xl transition">
-          Tout afficher
+      <!-- Boutons flottants aux coins inférieurs (laissant le bas-centre totalement libre) -->
+      <button type="button" id="btn-gps" style="bottom: 72px; left: 10px;" class="absolute z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#15171c]/95 border border-[#2b82d9]/70 text-[#60a5fa] hover:bg-[#2b82d9] hover:text-white text-[11px] font-bold shadow-xl transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        </svg>
+        <span>GPS</span>
+      </button>
+
+      <button type="button" id="btn-fit-all" style="bottom: 72px; right: 10px;" class="absolute z-[400] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#15171c]/95 border border-[#292c35] text-[#ede9df] hover:border-[#e0ae3f] text-[11px] font-bold shadow-xl transition">
+        <span>Tout voir</span>
+      </button>
+    </section>
+
+    <!-- ONGLET 2 : PARCOURS & LISTE FILTRABLE -->
+    <section id="tab-routes" class="tab-pane hidden w-full h-full overflow-y-auto p-3 sm:p-4 space-y-4 pb-24">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="space-y-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#e0ae3f]">4 Circuits Google Maps multi-arrêts</h2>
+          <div id="routes-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="bg-[#15171c] border border-[#292c35] rounded-xl p-3 space-y-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#ede9df]">Tous les spots (0–41)</h2>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Rechercher un lieu, une rue, un architecte..."
+            class="w-full px-3 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] focus:border-[#e0ae3f] outline-none text-xs text-[#ede9df] placeholder-gray-500"
+          />
+          <div class="flex flex-wrap gap-1.5" id="cat-filters">
+            <button type="button" data-cat="all" class="cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#d92626] text-white">Tous</button>
+            <button type="button" data-cat="short" class="cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#0d0e11] border border-[#d92626]/50 text-[#f87171]">Short YT</button>
+            <button type="button" data-cat="mosaic" class="cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#0d0e11] border border-[#e0ae3f]/50 text-[#e0ae3f]">Mosaïques</button>
+            <button type="button" data-cat="bonus" class="cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#0d0e11] border border-[#1f9d55]/50 text-[#4ade80]">Bonus</button>
+            <button type="button" data-cat="unfilmed" class="cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#0d0e11] border border-[#292c35] text-gray-300">Non filmés</button>
+          </div>
+          <div id="places-list" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : SHORT YT (@tjarchitecture) -->
+    <section id="tab-short" class="tab-pane hidden w-full h-full overflow-y-auto p-3 sm:p-4 space-y-4 pb-24">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="bg-[#15171c] border border-[#d92626]/50 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#d92626]/20 text-[#f87171] font-bold">@tjarchitecture • wwVWCYCe0ck</span>
+            <span class="text-[10px] font-mono-tech text-[#e0ae3f]">Sudno — Molchat Doma</span>
+          </div>
+          <h2 class="text-sm font-bold text-[#ede9df]">Suivi des 14 secondes du Short</h2>
+          <p class="text-[11px] text-gray-300">
+            <strong class="text-[#1f9d55]">10 confirmés</strong> •
+            <strong class="text-[#e0ae3f]">1 très probable (00:06)</strong> •
+            <strong class="text-[#d92626]">3 à chasser sur place</strong>.
+          </p>
+          <a href="https://www.youtube.com/watch?v=wwVWCYCe0ck" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#d92626] hover:bg-[#ef4444] text-white text-[11px] font-bold transition">
+            Ouvrir la vidéo YouTube ↗
+          </a>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#e0ae3f]">3 plans à chasser sur place</h3>
+            <span id="hunt-progress" class="text-[10px] font-mono-tech text-gray-400">0 / 3 trouvés</span>
+          </div>
+          <div id="hunt-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-[#292c35]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#d92626]">11 plans confirmés / très probables</h3>
+          <div id="short-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : OUTILS (MDL/EUR, BUDGET 20 €, CHECKLIST) -->
+    <section id="tab-tools" class="tab-pane hidden w-full h-full overflow-y-auto p-3 sm:p-4 space-y-4 pb-24">
+      <div class="max-w-3xl mx-auto space-y-4">
+
+        <!-- Convertisseur MDL <-> EUR -->
+        <div class="bg-[#15171c] border border-[#292c35] rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#e0ae3f]">Convertisseur MDL ↔ EUR</h2>
+            <label class="flex items-center gap-1 text-[10px] font-mono-tech text-gray-400">
+              1€ =
+              <input type="number" step="0.01" id="rate-input" value="19.65" class="w-14 px-1.5 py-0.5 rounded bg-[#0d0e11] border border-[#292c35] text-[#ede9df] text-center" />
+              MDL
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">Lei moldaves (MDL)</label>
+              <input type="number" id="conv-mdl" placeholder="89" class="w-full px-3 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] focus:border-[#e0ae3f] outline-none font-mono-tech text-sm text-[#ede9df]" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">Euros (EUR)</label>
+              <input type="number" step="0.01" id="conv-eur" placeholder="4.53" class="w-full px-3 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] focus:border-[#e0ae3f] outline-none font-mono-tech text-sm text-[#ede9df]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Suivi Budget 20 € -->
+        <div class="bg-[#15171c] border border-[#292c35] rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#1f9d55]">Suivi Budget 20 €</h2>
+            <span id="budget-summary" class="text-xs font-mono-tech font-bold text-[#ede9df]">0,00 € / 20,00 €</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#0d0e11] border border-[#292c35] overflow-hidden">
+            <div id="budget-bar" class="h-full bg-[#1f9d55] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <form id="budget-form" class="flex flex-wrap sm:flex-nowrap gap-2">
+            <input type="text" id="exp-label" placeholder="Ex: Bolt, Plăcintă, Bière..." class="flex-1 min-w-[140px] px-2.5 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] text-xs text-[#ede9df] outline-none focus:border-[#1f9d55]" required />
+            <input type="number" step="0.01" id="exp-amount" placeholder="Montant" class="w-24 px-2.5 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] text-xs font-mono-tech text-[#ede9df] outline-none focus:border-[#1f9d55]" required />
+            <select id="exp-curr" class="px-2 py-2 rounded-lg bg-[#0d0e11] border border-[#292c35] text-xs font-mono-tech text-[#ede9df] outline-none">
+              <option value="MDL">MDL</option>
+              <option value="EUR">EUR</option>
+            </select>
+            <button type="submit" class="px-3 py-2 rounded-lg bg-[#1f9d55] hover:bg-[#22c55e] text-white text-xs font-bold transition">+</button>
+          </form>
+          <div id="budget-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Checklist tournage URSS Partie 2 -->
+        <div class="bg-[#15171c] border border-[#292c35] rounded-xl p-3.5 space-y-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#d92626]">Checklist tournage — URSS Partie 2</h2>
+          <div id="checklist-box" class="space-y-2 text-xs text-gray-200"></div>
+        </div>
+
+        <!-- Réinitialisation -->
+        <button type="button" id="btn-reset-all" class="w-full py-2.5 rounded-xl bg-[#0d0e11] border border-[#d92626]/60 text-[#f87171] hover:bg-[#d92626] hover:text-white text-xs font-bold transition">
+          Réinitialiser la progression (localStorage)
         </button>
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- BARRE D'ONGLETS FIXE EN BAS (MOBILE < 900px) -->
-  <nav class="flex md:hidden flex-shrink-0 bg-[#14161b] border-t border-[#272b34] z-40" id="mobile-tabs">
-    <button type="button" data-tab="map" class="tab-btn flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#ff2424] border-t-2 border-[#ff2424]">
-      <span>🗺️</span><span>Carte</span>
-    </button>
-    <button type="button" data-tab="routes" class="tab-btn flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400 border-t-2 border-transparent">
-      <span>🧭</span><span>Parcours</span>
-    </button>
-    <button type="button" data-tab="short" class="tab-btn flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400 border-t-2 border-transparent">
-      <span>🎬</span><span>Short YT</span>
-    </button>
-    <button type="button" data-tab="shoot" class="tab-btn flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold text-gray-400 border-t-2 border-transparent">
-      <span>⚙️</span><span>Tournage</span>
-    </button>
-  </nav>
+  <!-- PANNEAU DÉTAIL (MODAL / SHEET) AU CLIC SUR UN MARQUEUR -->
+  <div id="detail-modal" class="fixed inset-0 z-[2000] hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-4">
+    <div class="w-full max-w-md bg-[#15171c] border border-[#292c35] rounded-2xl shadow-2xl overflow-hidden">
+      <div id="detail-content" class="p-4 space-y-3"></div>
+    </div>
+  </div>
 
   <!-- TOAST -->
   <div id="toast"></div>
 
   <script>
     // =========================================================================
-    // 1. DONNÉES EXACTES DES 38 LIEUX (coordonnées GPS vérifiées)
+    // 1. DONNÉES EXACTES (42 POINTS : DÉPART 0 + 41 SPOTS)
     // =========================================================================
     const PLACES = [
-      // Base
-      { id: 1, name: "Hotel Iris", cat: "base", short: false, extOnly: false, lat: 47.0439414, lng: 28.8325748, address: "Strada Petricani 17, MD-2059", hours: "Base de départ (Rîșcani)", status: "Point de départ", tip: "Vérifie la charge iPhone/batteries avant de descendre vers le centre." },
-
-      // Parcours Short YT @tjarchitecture (10 confirmés + 1 très probable)
-      { id: 2, name: "Cirque d'État de Chișinău", cat: "short", short: true, shortTs: "00:00–00:01", shortStatus: "Confirmé", extOnly: false, lat: 47.037315, lng: 28.8493114, address: "Strada Circului 33, MD-2024", hours: "1978–1982 • restauré mai 2024", status: "Rotonde brutaliste monumentale", tip: "Plan large face au parvis en glissement droite→gauche pour capter la couronne de béton et les bas-reliefs." },
-      { id: 3, name: "Mosaïque Plowman of the Cosmos", cat: "short", mosaic: true, short: true, shortTs: "00:02", shortStatus: "Confirmé", extOnly: false, lat: 47.0072936, lng: 28.8527195, address: "Strada Melestiu 1/3 (ex-Centre Gagarine)", hours: "Aurel David, 1972", status: "Mosaïque spatiale", tip: "Légèrement en contre-plongée pour intégrer l'échelle verticale de la fresque." },
-      { id: 4, name: "Café Guguță (ex-Noroc)", cat: "short", short: true, shortTs: "00:03", shortStatus: "Confirmé", extOnly: true, lat: 47.0263924, lng: 28.8273729, address: "Strada Maria Cebotari / Parc Ștefan cel Mare", hours: "ABANDONNÉ", status: "ABANDONNÉ — EXTÉRIEUR UNIQUEMENT", tip: "Reste sur les marches extérieures, contre-plongée de biais pour aligner les 3 auvents coniques en métal brun, les arches devant les vitres sombres, les grilles en fer forgé autour de la double porte rouge et le médaillon rond en haut à gauche dans le mouvement droite→gauche." },
-      { id: 5, name: "Hôtel Cosmos", cat: "short", short: true, shortTs: "00:04", shortStatus: "Confirmé", extOnly: true, lat: 47.0137261, lng: 28.8538447, address: "Bulevardul Constantin Negruzzi 2", hours: "FERMÉ", status: "FERMÉ — EXTÉRIEUR UNIQUEMENT", tip: "Filmer depuis le boulevard pour embrasser toute la façade courbe et la statue de Kotovski." },
-      { id: 6, name: "Mosaïque Electrification", cat: "mosaic", mosaic: true, short: true, shortTs: "00:06", shortStatus: "Match très probable", extOnly: false, lat: 47.0222753, lng: 28.804743, address: "Strada Vasile Lupu 18, MD-2008", hours: "Aurel David, 1969", status: "À vérifier sur place", tip: "Vérifie la fresque et les lettres en bas du cadre sur place ; glissement horizontal droite→gauche." },
-      { id: 7, name: "Tour Romanița (« La Camomille »)", cat: "short", short: true, shortTs: "00:07", shortStatus: "Confirmé", extOnly: false, lat: 46.9907668, lng: 28.8374554, address: "Strada Arheolog Ion Casian-Suruceanu 29/2", hours: "Oleg Vronski 1978–1986 • 73–77 m", status: "Zone résidentielle périphérique", tip: "Grand-angle vertical ou panoramique ascendant depuis la rue." },
-      { id: 8, name: "Mosaïque Moldtelecom (Tighina)", cat: "short", mosaic: true, short: true, shortTs: "00:09", shortStatus: "Confirmé", extOnly: false, lat: 47.0179325, lng: 28.8441982, address: "Strada Tighina 57", hours: "M. Burya & N. Coțofan, 1967", status: "Mosaïque télécoms", tip: "Capter les motifs de télécommunications de près puis dézoomer." },
-      { id: 9, name: "Tour & Siège Moldtelecom", cat: "short", short: true, shortTs: "00:11", shortStatus: "Confirmé", extOnly: false, lat: 47.0169884, lng: 28.844978, address: "Bulevardul Ștefan cel Mare și Sfînt 10, MD-2001", hours: "Lun–Sam 8h–19h", status: "Tour 16 étages (1983)", tip: "Adresse corrigée : la tour (antenne cylindrique & bouches polygonales) est au n°10 (boutique n°12), pas au n°4." },
-      { id: 10, name: "Ancienne Casa de Modă „Venus” (Tagaer)", cat: "short", short: true, shortTs: "00:12", shortStatus: "Confirmé", extOnly: false, lat: 47.0315143, lng: 28.8229319, address: "Bulevardul Ștefan cel Mare și Sfînt 182, MD-2004", hours: "Lun–Sam 9h–20h, Dim 9h–19h", status: "Brutalisme commercial", tip: "Repérer les enseignes modernes FORMEN / TAGAER FAMILY sur la base vitrée sous la silhouette brutaliste en béton." },
-      { id: 11, name: "Hôtelul Național", cat: "short", short: true, shortTs: "00:13", shortStatus: "Confirmé", extOnly: true, lat: 47.0146729, lng: 28.84896, address: "Bulevardul Ștefan cel Mare și Sfînt 4", hours: "ABANDONNÉ", status: "ABANDONNÉ — EXTÉRIEUR UNIQUEMENT", tip: "Cadrer les balcons arc-en-ciel géométriques depuis le trottoir opposé." },
-      { id: 12, name: "Palais Présidentiel", cat: "short", short: true, shortTs: "00:14", shortStatus: "Confirmé", extOnly: false, lat: 47.0283389, lng: 28.8281052, address: "Bulevardul Ștefan cel Mare și Sfînt 154, MD-2073", hours: "Lun–Ven 9h–18h • 1987", status: "Bâtiment officiel", tip: "Jouer sur la symétrie des tours vitrées teintées et du parvis." },
-
-      // Parc Ștefan cel Mare & Bonus Centre-Ville
-      { id: 13, name: "Fontaine « Fleur de Pierre » (Stone Flower)", cat: "mosaic", mosaic: true, short: false, extOnly: false, lat: 47.0264459, lng: 28.8286631, address: "Parc Ștefan cel Mare, Bd. Ștefan cel Mare", hours: "Ouvert 24h/24", status: "Juste à côté du Café Guguță", tip: "Plan coloré en gros plan sur la mosaïque sans faire de détour !" },
-      { id: 14, name: "Théâtre National d'Opéra et de Ballet", cat: "bonus", short: false, extOnly: false, lat: 47.0276087, lng: 28.8298778, address: "Bulevardul Ștefan cel Mare și Sfînt 152", hours: "1980", status: "Architecture moderniste", tip: "Glissement droite→gauche sur la colonnade et l'auvent massif." },
-      { id: 15, name: "Palais de la République", cat: "bonus", short: false, extOnly: false, lat: 47.0244125, lng: 28.8244437, address: "Strada Maria Cebotari 16", hours: "Lun–Ven 8h–17h • 1984", status: "Bonus centre-ville", tip: "Superbe volume horizontal symétrique juste derrière le parc." },
-      { id: 16, name: "Parlement de Moldavie", cat: "bonus", short: false, extOnly: false, lat: 47.0280, lng: 28.8266, address: "Bulevardul Ștefan cel Mare și Sfînt 105", hours: "Lun–Ven 8h–17h • 1976", status: "Vérifier côté bd. Ștefan cel Mare", tip: "Façade en forme de livre ouvert monumental." },
-      { id: 17, name: "Ministère de l'Agriculture", cat: "bonus", short: false, extOnly: false, lat: 47.0298, lng: 28.8256, address: "Bulevardul Ștefan cel Mare și Sfînt 162", hours: "Lun–Ven 8h–17h", status: "Bonus centre-ville", tip: "Haute tour blanche tripartite cannelée parfaite en vertical 9:16." },
-      { id: 18, name: "Maison du Gouvernement", cat: "bonus", short: false, extOnly: false, lat: 47.0239057, lng: 28.8315444, address: "Piața Marii Adunări Naționale 1", hours: "Extérieur 24h/24", status: "Monumental", tip: "Grand angle depuis le milieu de la place." },
-      { id: 19, name: "Palais National « Nicolae Sulac »", cat: "bonus", short: false, extOnly: false, lat: 47.0226, lng: 28.8319, address: "Strada Pușkin 21", hours: "1974", status: "Bonus centre-ville", tip: "Ex-salle Octombrie, béton brut et parvis minéral." },
-      { id: 20, name: "Maison de la Presse (Casa Presei)", cat: "bonus", short: false, extOnly: false, lat: 47.0216718, lng: 28.8314395, address: "Strada Pușkin 22", hours: "Lun–Ven 7h15–19h", status: "Modernisme 1967", tip: "Cadre les longs bandeaux de fenêtres horizontaux." },
-      { id: 21, name: "Banque Nationale de Moldavie", cat: "bonus", short: false, extOnly: false, lat: 47.0273, lng: 28.8380, address: "Bulevardul Grigore Vieru 1", hours: "Lun–Ven 8h–17h", status: "Bonus centre-ville", tip: "Façade austère à lignes verticales strictes." },
-      { id: 22, name: "Centre commercial UNIC", cat: "bonus", short: false, extOnly: false, lat: 47.0169993, lng: 28.845787, address: "Bulevardul Ștefan cel Mare și Sfînt 8", hours: "Lun–Dim 9h–21h", status: "Juste à côté de Moldtelecom", tip: "Contraste géométrique moderne/soviétique." },
-      { id: 23, name: "Union des Écrivains (Oiseaux de feu)", cat: "mosaic", mosaic: true, short: false, extOnly: false, lat: 47.0247, lng: 28.8258, address: "Strada 31 August 1989 98", hours: "Façade extérieure", status: "Mosaïque", tip: "Joli cut couleur rapide sur la fresque Oiseaux de feu." },
-      { id: 24, name: "Théâtre de marionnettes Licurici", cat: "bonus", short: false, extOnly: false, lat: 47.0219, lng: 28.8300, address: "Strada 31 August 1989 121", hours: "Lun–Dim 9h–17h", status: "Bonus centre-ville", tip: "Ornements métalliques soviétiques sur la façade." },
-      { id: 25, name: "Lycée Nicolai Gogol (Labyrinth of Knowledge)", cat: "mosaic", mosaic: true, short: false, extOnly: false, lat: 47.0222, lng: 28.8213, address: "Strada Alexei Șciusev 90", hours: "Lun–Ven 8h–17h • 1980", status: "Mosaïque Filimon Hămuraru", tip: "Coup d'œil rapide sur la mosaïque extérieure." },
-      { id: 26, name: "Marché Central (Piața Centrală)", cat: "bonus", short: false, extOnly: false, lat: 47.0181, lng: 28.8404, address: "Strada Mitropolit Varlaam 63", hours: "Mar–Dim 6h–18h", status: "Ambiance locale", tip: "Idéal pour 1 s d'immersion brute + snacks pas chers." },
-      { id: 27, name: "Centre d'exposition Constantin Brâncuși", cat: "bonus", short: false, extOnly: false, lat: 47.0149, lng: 28.8482, address: "Bulevardul Ștefan cel Mare și Sfînt 3", hours: "Mar–Dim 10h–18h", status: "Bonus centre-ville", tip: "En passant vers l'Hôtelul Național." },
-      { id: 28, name: "Monument de la Libération (« Titanic »)", cat: "bonus", short: false, extOnly: false, lat: 47.0136001, lng: 28.8487723, address: "Bulevardul Constantin Negruzzi 7", hours: "Extérieur 24h/24", status: "Monument", tip: "Contre-plongée dynamique en allant vers l'Hôtel Cosmos." },
-      { id: 29, name: "Hôtel Chișinău", cat: "bonus", short: false, extOnly: false, lat: 47.0132935, lng: 28.8493042, address: "Bulevardul Constantin Negruzzi 7", hours: "Style empire stalinien", status: "Bonus centre-ville", tip: "Beau contraste stalinien face aux tours des années 70–80." },
-      { id: 30, name: "Gare ferroviaire (Gara Feroviară) & mosaïque", cat: "mosaic", mosaic: true, short: false, extOnly: false, lat: 47.0126365, lng: 28.8598972, address: "Strada Piața Gării 1", hours: "Lun–Dim 5h30–23h", status: "Gare & mosaïque", tip: "Belle perspective de la place et détail mosaïque." },
-      { id: 31, name: "Académie des sciences de Moldavie", cat: "bonus", short: false, extOnly: false, lat: 47.0132, lng: 28.8505, address: "Bulevardul Ștefan cel Mare și Sfînt 1", hours: "Lun–Ven 8h–17h", status: "Classicisme stalinien", tip: "Entrée monumentale du grand boulevard." },
-
-      // Périphérie & Mosaïques (voiture / taxi)
-      { id: 32, name: "Monument de Lénine (Moldexpo)", cat: "periph", short: false, extOnly: false, lat: 47.0161528, lng: 28.8049392, address: "Strada Ghioceilor 1", hours: "Ouvert 24h/24", status: "Périphérie", tip: "Statue monumentale reléguée dans le parc Moldexpo." },
-      { id: 33, name: "Mémorial de l'Éternité", cat: "periph", short: false, extOnly: false, lat: 47.008875, lng: 28.8321528, address: "Strada Pantelimon Halippa 5", hours: "Ouvert 24h/24", status: "Monument majeur", tip: "Cinq fusils rouges de 25 m ; magnifique aussi éclairé de nuit." },
-      { id: 34, name: "Parc Valea Trandafirilor (Dance of the Muses)", cat: "periph", mosaic: true, short: false, extOnly: false, lat: 47.0026594, lng: 28.8532174, address: "Strada Valea Trandafirilor", hours: "Ouvert 24h/24", status: "Mosaïque de parc", tip: "Plan coloré en hiver parmi les arbres nus." },
-      { id: 35, name: "Les Portes de la Ville (Porțile Orașului)", cat: "periph", short: false, extOnly: false, lat: 46.9773253, lng: 28.8724393, address: "Bulevardul Dacia 51/1", hours: "1977–1980 • 24 étages / 70 m", status: "Icône URSS", tip: "Idéal en roulant au milieu en Bolt (0.5x) ou de nuit éclairé." },
-      { id: 36, name: "Palais de la culture des cheminots", cat: "periph", short: false, extOnly: false, lat: 47.0049, lng: 28.8588, address: "Bulevardul Decebal 2", hours: "Extérieur / parvis", status: "Brutalisme", tip: "Grands volumes de béton sculpté et esplanade." },
-      { id: 37, name: "Termoelectrica / CET-1 (mosaïque Energy)", cat: "periph", mosaic: true, short: false, extOnly: false, lat: 47.0320, lng: 28.8645, address: "Strada Tudor Vladimirescu 6", hours: "Lun–Ven 8h–17h", status: "Mosaïque", tip: "Mosaïque industrielle « Dompter le feu »." },
-      { id: 38, name: "Teleradio Moldova (TRM)", cat: "periph", mosaic: true, short: false, extOnly: true, lat: 46.9958, lng: 28.8214, address: "Strada Miorița 1", hours: "EXTÉRIEUR UNIQUEMENT", status: "EXTÉRIEUR UNIQUEMENT", tip: "Complexe radio-TV d'État et façade mosaïque." }
+      { id: 0, name: "Hotel Iris (Départ)", cat: "base", lat: 47.0439414, lng: 28.8325748, address: "Strada Petricani 17, MD-2059", desc: "Point de départ et base à Rîșcani.", tip: "Lancez l'enregistrement Bolt dès la sortie pour la vidéo budget 20 €.", extOnly: false },
+      { id: 1, name: "Strada Albișoara 64", cat: "base", lat: 47.0359898, lng: 28.8413705, address: "Strada Albișoara 64", desc: "Ensemble résidentiel massif en béton typique des transitions soviétiques.", tip: "Mouvement continu droite → gauche sur la barre d'immeuble.", extOnly: false },
+      { id: 2, name: "Cirque d'État (Circul de Stat)", cat: "short", shortTs: "00:00–00:01", shortStatus: "Confirmé", lat: 47.037315, lng: 28.8493114, address: "bd. Renașterii Naționale 33", desc: "1978–1982 (A. Kirichenko, S. Șoihet), soucoupe brutaliste, relief de clowns par Valeriu Rotari, dôme restauré en 2024.", tip: "Contre-plongée 0.5x depuis le parvis, mouvement droite → gauche.", extOnly: true },
+      { id: 3, name: "Termoelectrica S.A. (mosaïque Energy)", cat: "mosaic", lat: 47.0331685, lng: 28.8634014, address: "Strada Tudor Vladimirescu 6", desc: "Centrale CET-1 ornée de la longue mosaïque Energy (Aleksandr Kuzmin, 1969).", tip: "Glissement latéral pour montrer toute la longueur de la fresque industrielle.", extOnly: false },
+      { id: 4, name: "Hôtel Turist", cat: "bonus", lat: 47.0305137, lng: 28.8402156, address: "bd. Grigore Vieru 9", desc: "Hôtel de l'ère soviétique aux lignes rectilignes austères.", tip: "Coupe rapide 0,8 s entre deux plans de béton.", extOnly: false },
+      { id: 5, name: "Monument aux héros du Komsomol", cat: "base", lat: 47.0301213, lng: 28.8403873, address: "bd. Grigore Vieru 13", desc: "Monument commémoratif en face du parc.", tip: "Contre-plongée avec le ciel d'hiver en arrière-plan.", extOnly: false },
+      { id: 6, name: "Casa de Modă „Venus” (Tagaer / Formen)", cat: "short", shortTs: "00:12", shortStatus: "Confirmé", lat: 47.0315143, lng: 28.8229319, address: "bd. Ștefan cel Mare și Sfînt 182", desc: "1969, balcons rouge bordeaux identifiables aux enseignes FORMEN et TAGAER FAMILY.", tip: "Cadrez les balcons bordeaux en haut des vitrines modernes.", extOnly: false },
+      { id: 7, name: "Ministère de l'Agriculture", cat: "bonus", lat: 47.0290798, lng: 28.8263517, address: "bd. Ștefan cel Mare și Sfînt 162", desc: "Grande tour géométrique moderniste du plan de 1971.", tip: "Parfait en vertical 9:16 pour souligner la hauteur.", extOnly: false },
+      { id: 8, name: "Palais Présidentiel", cat: "short", shortTs: "00:14", shortStatus: "Confirmé", lat: 47.0283389, lng: 28.8281052, address: "bd. Ștefan cel Mare și Sfînt 154", desc: "1987 (Y. Toumanyan, A. Zaltsman, V. Yavorsky), ex-Conseil suprême RSSM, antisismique magnitude 9.", tip: "Symétrie centrale depuis le trottoir du boulevard.", extOnly: false },
+      { id: 9, name: "Théâtre National d'Opéra et de Ballet", cat: "bonus", lat: 47.0276087, lng: 28.8298778, address: "bd. Ștefan cel Mare și Sfînt 152", desc: "1980 (N. Kurennoy, A. Gorchkov), piliers massifs et frise de cuivre ciselé.", tip: "Balayage lent droite → gauche sur la colonnade.", extOnly: false },
+      { id: 10, name: "Parlement de Moldavie", cat: "bonus", lat: 47.0273365, lng: 28.8264936, address: "bd. Ștefan cel Mare și Sfînt 105", desc: "1976, ancien Comité central du Parti communiste de Moldavie.", tip: "Façade en forme de livre ouvert monumental.", extOnly: false },
+      { id: 11, name: "Café Guguță (ex-restaurant Noroc)", cat: "short", shortTs: "00:03", shortStatus: "Confirmé", lat: 47.0263924, lng: 28.8273729, address: "Parc Ștefan cel Mare / Str. Maria Cebotari", desc: "Bâtiment emblématique abandonné : 3 auvents coniques en métal brun, arches et grilles en fer forgé.", tip: "Extérieur uniquement : contre-plongée de biais depuis les marches sur les 3 cônes bruns.", extOnly: true },
+      { id: 12, name: "Fontaine « Fleur de Pierre »", cat: "mosaic", lat: 47.0264459, lng: 28.8286631, address: "Parc Ștefan cel Mare", desc: "Ancienne fontaine en mosaïque de smalt (début 1980) juste à côté du Café Guguță.", tip: "Gros plan coloré sur les détails de smalt.", extOnly: false },
+      { id: 13, name: "Palais de la République", cat: "bonus", lat: 47.0244125, lng: 28.8244437, address: "Str. Maria Cebotari 16", desc: "1984 (ex-Palais de l'Amitié), marbres d'ex-URSS et vitraux de Filimon Hămuraru.", tip: "Volume horizontal symétrique juste derrière le parc.", extOnly: false },
+      { id: 14, name: "Maison du Gouvernement", cat: "bonus", lat: 47.0239057, lng: 28.8315444, address: "Piața Marii Adunări Naționale 1", desc: "Bloc monumental néo-classique/moderniste soviétique face à l'Arc de Triomphe.", tip: "Grand angle depuis le milieu de la place.", extOnly: false },
+      { id: 15, name: "Palais National « Nicolae Sulac »", cat: "bonus", lat: 47.0225605, lng: 28.8314831, address: "Str. Pușkin 21", desc: "Grande salle de concert brutaliste à façade rigide et vitrée.", tip: "Béton brut et parvis minéral en droite → gauche.", extOnly: false },
+      { id: 16, name: "Théâtre de marionnettes Licurici", cat: "bonus", lat: 47.0222141, lng: 28.8291562, address: "Str. 31 August 1989, 121", desc: "Ensemble moderniste soviétique lié à l'ancien Palais de la Jeunesse.", tip: "Détails métalliques soviétiques sur la façade.", extOnly: false },
+      { id: 17, name: "Maison de la Presse (Casa Presei)", cat: "bonus", lat: 47.0216718, lng: 28.8314395, address: "Str. Pușkin 22", desc: "Grande barre administrative soviétique centrale.", tip: "Cadrez les longs bandeaux horizontaux de fenêtres.", extOnly: false },
+      { id: 18, name: "Marché Central (Piața Centrală)", cat: "bonus", lat: 47.0204414, lng: 28.8409339, address: "Str. Mitropolit Varlaam 63", desc: "Immersion locale brute, idéal pour couper la série béton par du quotidien.", tip: "1 seconde brute dans les allées pour casser le rythme.", extOnly: false },
+      { id: 19, name: "Gare routière centrale (mosaïque)", cat: "mosaic", lat: 47.0195813, lng: 28.8450178, address: "Str. Mitropolit Varlaam 58", desc: "Grande mosaïque The City is Flourishing and Being Built (Pavel Obukh / Mikhail Burya, 1974–1975).", tip: "Plan moyen coloré pour contraster avec le béton gris.", extOnly: false },
+      { id: 20, name: "Mosaïque Moldtelecom (téléphone)", cat: "short", shortTs: "00:09", shortStatus: "Confirmé", lat: 47.0179325, lng: 28.8441982, address: "Str. Tighina 57", desc: "Mikhail Burya & Nicolae Coțofan (1967), smalt avec téléphone à cadran sous le surplomb.", tip: "Plan serré sur le téléphone à cadran puis léger recul.", extOnly: false },
+      { id: 21, name: "Central téléphonique interurbain", cat: "bonus", lat: 47.0169884, lng: 28.844978, address: "bd. Ștefan cel Mare și Sfînt 10–12", desc: "Viktor Dubok (1967), bloc brutaliste de Giprosvyaz.", tip: "Lignes géométriques dures en contre-plongée.", extOnly: false },
+      { id: 22, name: "Tour Moldtelecom (16 étages)", cat: "short", shortTs: "00:11", shortStatus: "Confirmé", lat: 47.0172, lng: 28.8462, address: "bd. Ștefan cel Mare și Sfînt 4", desc: "1983, coffrage glissant, 2 étages techniques en porte-à-faux avec ouïes losangées et antenne cylindrique.", tip: "Zoom léger sur les ouïes losangées et l'antenne.", extOnly: false },
+      { id: 23, name: "Centre commercial UNIC", cat: "bonus", lat: 47.0169993, lng: 28.845787, address: "bd. Ștefan cel Mare și Sfînt 8", desc: "Ancien grand magasin emblématique de la RSSM.", tip: "Contraste géométrique moderne/soviétique.", extOnly: false },
+      { id: 24, name: "Ancien Hôtel Național [EXTÉRIEUR]", cat: "short", shortTs: "00:13", shortStatus: "Confirmé", lat: 47.0146729, lng: 28.84896, address: "bd. Ștefan cel Mare și Sfînt 4 / Piața Națiunilor Unite", desc: "17 étages, ex-Intourist, balcons repeints en bandes arc-en-ciel.", tip: "ALERTE DANGER MORTEL / CLÔTURÉ — filmer uniquement depuis le trottoir opposé !", extOnly: true, danger: "DANGER MORTEL / CLÔTURÉ — Filmer uniquement depuis le trottoir opposé !" },
+      { id: 25, name: "Monument de la Libération (« Titanic »)", cat: "base", lat: 47.0136001, lng: 28.8487723, address: "bd. Constantin Negruzzi 7", desc: "Sculptures soviétiques massives sur la place de la Libération.", tip: "Contre-plongée dynamique en allant vers l'Hôtel Cosmos.", extOnly: false },
+      { id: 26, name: "Académie des sciences de Moldavie", cat: "bonus", lat: 47.0133396, lng: 28.8482937, address: "bd. Ștefan cel Mare și Sfînt 1", desc: "Architecture monumentale de l'axe principal.", tip: "Symétrie de l'entrée du grand boulevard.", extOnly: false },
+      { id: 27, name: "Hôtel Chișinău", cat: "bonus", lat: 47.0132935, lng: 28.8493042, address: "bd. Constantin Negruzzi 7", desc: "Architecture style empire stalinien d'après-guerre.", tip: "Contraste stalinien face aux tours des années 70–80.", extOnly: false },
+      { id: 28, name: "Hôtel Cosmos", cat: "short", shortTs: "00:04", shortStatus: "Confirmé", lat: 47.0137261, lng: 28.8538447, address: "bd. Constantin Negruzzi 2", desc: "Chantier 1974 / ouvert 1983, balcons anguleux façon cabines spatiales.", tip: "Extérieur uniquement : cadre large depuis la place Negruzzi.", extOnly: true },
+      { id: 29, name: "Statue de Grigori Kotovski", cat: "short", shortTs: "00:04", shortStatus: "Confirmé", lat: 47.013909, lng: 28.8540672, address: "bd. Constantin Negruzzi 2", desc: "Statue équestre monumentale visible en bas à droite du plan Hôtel Cosmos dans le Short.", tip: "Superposez la statue devant la façade de l'Hôtel Cosmos.", extOnly: false },
+      { id: 30, name: "Gare ferroviaire (mosaïque)", cat: "mosaic", lat: 47.0126365, lng: 28.8598972, address: "Str. Piața Gării 1", desc: "Mosaïque Hospitable Moldova (Mikhail Burya, 1967–69), partiellement masquée par un café.", tip: "Perspective de la place et détail de la mosaïque.", extOnly: false },
+      { id: 31, name: "Palais des Cheminots", cat: "base", lat: 47.008859, lng: 28.8588851, address: "bd. Decebal 2", desc: "Grand édifice culturel soviétique au sud de la gare.", tip: "Volumes de béton sculpté et esplanade.", extOnly: false },
+      { id: 32, name: "Mosaïque Plowman of the Universe", cat: "short", shortTs: "00:02", shortStatus: "Confirmé", lat: 47.0072936, lng: 28.8527195, address: "Str. Melestiu 1/3 / ex-Centre Gagarine", desc: "Aurel David (1972), technique erklez (verre cassé), 9 × 15 m, en péril.", tip: "Extérieur uniquement : laissez 1,2 à 1,5 s au montage pour voir les couleurs.", extOnly: true },
+      { id: 33, name: "Parc Valea Trandafirilor (mosaïque)", cat: "mosaic", lat: 47.0026594, lng: 28.8532174, address: "Str. Valea Trandafirilor", desc: "Mosaïque Dance of the Muses (Aleksandr Kuzmin, 1970) sur la scène d'été.", tip: "Touche de couleur parmi les arbres nus d'hiver.", extOnly: false },
+      { id: 34, name: "Monument combattants pouvoir soviétique", cat: "base", lat: 47.007755, lng: 28.8274814, address: "Str. Vasile Alecsandri 4", desc: "Sculpture soviétique dramatique à filmer en contre-plongée.", tip: "Très dramatique en lumière rasante ou crépuscule.", extOnly: false },
+      { id: 35, name: "Mémorial de l'Éternité", cat: "base", lat: 47.008875, lng: 28.8321528, address: "Str. Pantelimon Halippa 5", desc: "Pyramide de 5 fusils rouges géants et flamme éternelle — top au crépuscule.", tip: "Dézoom arrière autour de la flamme comme votre Partie 1.", extOnly: false },
+      { id: 36, name: "Teleradio Moldova (TRM)", cat: "base", lat: 46.9953516, lng: 28.813154, address: "Str. Miorița 1", desc: "Complexe audiovisuel d'État, mosaïque d'Aurel David.", tip: "Extérieur uniquement.", extOnly: true },
+      { id: 37, name: "Tour Romanița (« La Camomille »)", cat: "short", shortTs: "00:07", shortStatus: "Confirmé", lat: 46.9907668, lng: 28.8374554, address: "Str. Arheolog Ion Casian-Suruceanu 29/2", desc: "1978–1986 (Oleg Vronski), 73–77 m, inspirée de Marina City (Chicago).", tip: "0.5x en contre-plongée pour saisir la tour cylindrique.", extOnly: false },
+      { id: 38, name: "Mosaïque Electrification [À vérifier]", cat: "short", shortTs: "00:06", shortStatus: "Match très probable", lat: 47.0222753, lng: 28.804743, address: "Str. Vasile Lupu 18", desc: "Aurel David (1969), mains, étoiles, triangles et zigzags. À confirmer sur place face au plan 00:06 du Short.", tip: "Vérifiez si les deux hommes à table / lettres du Short correspondent.", extOnly: false },
+      { id: 39, name: "Moldexpo", cat: "base", lat: 47.0173628, lng: 28.8025204, address: "Str. Ghioceilor 1", desc: "Pavillons d'exposition soviétiques dans le parc.", tip: "Bonne transition vers la statue de Lénine juste à côté.", extOnly: false },
+      { id: 40, name: "Statue de Lénine", cat: "base", lat: 47.0161528, lng: 28.8049392, address: "Str. Ghioceilor 1", desc: "Ancienne statue de la place centrale, reléguée au fond du parc Moldexpo.", tip: "Plan iconique pour le montage URSS.", extOnly: false },
+      { id: 41, name: "Portes de la Ville (Porțile Orașului)", cat: "base", lat: 46.9773253, lng: 28.8724393, address: "bd. Dacia 50 & 51/1", desc: "1977–1980 (Y. Toumanyan, Y. Skvortsova), 24 étages (70 m). Top en Bolt au 0.5x la nuit.", tip: "Dézoom arrière en arrivant entre les deux tours en Bolt.", extOnly: false }
     ];
 
-    // 3 Itinéraires Google Maps VÉRIFIÉS
     const ROUTES = [
       {
-        id: 'b1',
-        title: "Boucle 1 — Centre-Ville Short YT & Parc Ștefan cel Mare",
-        meta: "À pied : 8,3 km • ~1h58",
-        color: "#ff2424",
-        ids: [1, 2, 10, 12, 14, 4, 13, 15, 18, 20],
+        id: 'p1',
+        title: "Parcours 1 — Nord → Centre",
+        meta: "À pied • 8,3 km • ~1h58",
+        color: "#d92626",
+        ids: [0, 2, 6, 8, 9, 11, 12, 13, 14, 17],
         url: "https://www.google.com/maps/dir/Hotel+Iris,+Strada+Petricani+17,+Chi%C8%99in%C4%83u,+Moldova/Chi%C8%99in%C4%83u+State+Circus,+Strada+Circului+33,+Chi%C8%99in%C4%83u,+Moldova/Tagaer+Family,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+182,+Chi%C8%99in%C4%83u,+Republica+Moldova/Presidential+Palace,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+154,+Chi%C8%99in%C4%83u,+Moldova/Chi%C5%9Fin%C4%83u+National+Opera,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+152,+Chi%C8%99in%C4%83u,+Moldavie/Cafenea+Gugu%C8%9B%C4%83,+Strada+Maria+Cebotari,+Chi%C8%99in%C4%83u,+Republica+Moldova/Mosaic+Flower+Fountain,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt,+Chi%C8%99in%C4%83u,+Moldova/Palace+of+the+Republic,+Strada+Maria+Cebotari+16,+Chi%C8%99in%C4%83u,+Moldova/Government+House+of+Moldova,+Pia%C8%9Ba+Marii+Adun%C4%83ri+Na%C8%9Bionale+1,+Chi%C8%99in%C4%83u,+Moldova/Press+House,+Strada+Pu%C8%99kin+22,+Chi%C8%99in%C4%83u,+Moldova/data=!4m62!4m61!1m5!1m1!19sChIJ22lqaa99yUARLH8oTxOUDDA!2m2!1d28.8325748!2d47.0439414!1m5!1m1!19sChIJ1VX0JFJ8yUAR9-3KpjcDbg0!2m2!1d28.849311399999998!2d47.037315!1m5!1m1!19sChIJV8aC17N9yUARPDj5pi24WN0!2m2!1d28.8229319!2d47.0315143!1m5!1m1!19sChIJRzqt48p9yUAReujoUcRKfyM!2m2!1d28.8281052!2d47.0283389!1m5!1m1!19sChIJYder1cp9yUARbuTnZyLCzm0!2m2!1d28.8298778!2d47.027608699999995!1m5!1m1!19sChIJZVKpDQB9yUAReXs2UebXq_0!2m2!1d28.8273729!2d47.0263924!1m5!1m1!19sChIJoXmqqVJ9yUAROh7jMOenT8Y!2m2!1d28.8286631!2d47.0264459!1m5!1m1!19sChIJqVrF58x9yUAR7t7dQSh1eIw!2m2!1d28.8244437!2d47.0244125!1m5!1m1!19sChIJ02q3mjN8yUARFs3TFiGgSDQ!2m2!1d28.8315444!2d47.0239057!1m5!1m1!19sChIJt5jR0jN8yUARbjA72k6X7pY!2m2!1d28.8314395!2d47.0216718!3e2?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
       },
       {
-        id: 'b2',
-        title: "Boucle 2 — Axe Est : Moldtelecom, Național, Cosmos, Gare & Gagarine",
-        meta: "À pied : 5,4 km • ~1h18",
-        color: "#ffcf24",
-        ids: [9, 22, 11, 28, 29, 5, 30, 8, 3],
+        id: 'p2',
+        title: "Parcours 2 — Axe Est / Mosaïques & Hôtels",
+        meta: "À pied • 5,4 km • ~1h18",
+        color: "#e0ae3f",
+        ids: [21, 23, 24, 25, 27, 28, 30, 20, 32],
         url: "https://www.google.com/maps/dir/Moldtelecom+Headquarters,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+10,+Chi%C8%99in%C4%83u,+Moldova/Unic,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+8,+Chi%C8%99in%C4%83u,+Moldova/Hotelul+Na%C8%9Bional,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+4,+Chi%C8%99in%C4%83u,+Moldova/Liberation+Sculptural+Composition,+Bulevardul+Constantin+Negruzzi+7,+Chi%C8%99in%C4%83u,+Moldova/Hotel+%22Chi%C5%9Fin%C4%83u%22,+Bulevardul+Constantin+Negruzzi+7,+Chi%C8%99in%C4%83u,+Moldova/Hotel+Cosmos,+Bulevardul+Constantin+Negruzzi,+Chi%C8%99in%C4%83u,+Moldova/Chisinau+Railway+Station,+Strada+Pia%C8%9Ba+G%C4%83rii+1,+Chi%C8%99in%C4%83u,+Moldova/Strada+Tighina+57,+Chi%C8%99in%C4%83u,+Moldova/Plowman+of+the+Cosmos+Mosaic,+Strada+Melestiu+1%2F3,+Chi%C8%99in%C4%83u,+Moldova/data=!4m56!4m55!1m5!1m1!19sChIJ5fHYYDt8yUARtszBQpe0GQ4!2m2!1d28.844977999999998!2d47.016988399999995!1m5!1m1!19sChIJczY9mjx8yUARnGLhgm4eQQM!2m2!1d28.845786999999998!2d47.016999299999995!1m5!1m1!19sChIJhUJtXTx9yUARUEmIZD7QJfY!2m2!1d28.848959999999998!2d47.0146729!1m5!1m1!19sChIJQetY_vt9yUARZfSNQ0hVytk!2m2!1d28.8487723!2d47.0136001!1m5!1m1!19sChIJNSqLoCJ8yUAR5UKDsjPBp8M!2m2!1d28.8493042!2d47.013293499999996!1m5!1m1!19sChIJjeejgxd8yUARByYUItrmKz0!2m2!1d28.8538447!2d47.0137261!1m5!1m1!19sChIJ1dcbvhB8yUARVH89zNNaGLo!2m2!1d28.8598972!2d47.0126365!1m5!1m1!19sChIJ11GJcTt8yUARa-T46QmO5ZU!2m2!1d28.844198199999997!2d47.0179325!1m5!1m1!19sChIJfSjiYAJ9yUARKBDXq4tkG0Y!2m2!1d28.8527195!2d47.0072936!3e2?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
       },
       {
-        id: 'b3',
-        title: "Boucle 3 — Périphérie & Mosaïques (voiture / taxi)",
-        meta: "Voiture / Bolt : 18,4 km • ~1h03",
-        color: "#38bdf8",
-        ids: [6, 32, 7, 33, 34, 35],
+        id: 'p3',
+        title: "Parcours 3 — Ouest → Sud",
+        meta: "Bolt • 18,4 km • ~1h03",
+        color: "#2b82d9",
+        ids: [38, 40, 37, 35, 33, 41],
         url: "https://www.google.com/maps/dir/Strada+Vasile+Lupu+18,+Chi%C8%99in%C4%83u,+Moldova/Lenin+Monument,+Strada+Ghioceilor+1,+Chi%C8%99in%C4%83u,+Moldova/Romani%C8%9Ba+building,+Strada+Arheolog+Ion+Casian-Suruceanu+29%2F2,+Chi%C8%99in%C4%83u,+Moldova/Eternity+Memorial+Complex,+Memorial+9+mai+1945,+Strada+Pantelimon+Halippa+5,+Chi%C8%99in%C4%83u,+Moldova/Rose+Valley+Park,+Strada+Valea+Trandafirilor,+Chi%C8%99in%C4%83u,+Moldova/Gates+of+the+City,+Bulevardul+Dacia+51%2F1,+Chi%C8%99in%C4%83u,+Moldova/data=!4m38!4m37!1m5!1m1!19sChIJ5w8FFtp9yUARHu5IhCicG9o!2m2!1d28.804743!2d47.0222753!1m5!1m1!19sChIJiw2GKdZ9yUARM_70hmtE2uE!2m2!1d28.8049392!2d47.0161528!1m5!1m1!19sChIJNa3AUAB_yUARs5m5YnZWLXU!2m2!1d28.8374554!2d46.990766799999996!1m5!1m1!19sChIJL4vUeyd8yUARYZteLADZ160!2m2!1d28.8321528!2d47.008874999999996!1m5!1m1!19sChIJU3eDf6d-yUARg4-KDEkAvA4!2m2!1d28.8532174!2d47.0026594!1m5!1m1!19sChIJK765u0B5yUARzn-gonepEoQ!2m2!1d28.8724393!2d46.9773253!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
+      },
+      {
+        id: 'express',
+        title: "Express Short YT (depuis Hotel Iris)",
+        meta: "Bolt • 21,5 km • ~45 min",
+        color: "#1f9d55",
+        ids: [0, 2, 20, 24, 28, 32, 37, 7, 38],
+        url: "https://www.google.com/maps/dir/Hotel+Iris,+Strada+Petricani+17,+Chi%C8%99in%C4%83u,+Moldova/Chi%C8%99in%C4%83u+State+Circus,+Strada+Circului+33,+Chi%C8%99in%C4%83u,+Moldova/Strada+Tighina+57,+Chi%C8%99in%C4%83u,+Moldova/Hotelul+Na%C8%9Bional,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+4,+Chi%C8%99in%C4%83u,+Moldova/Hotel+Cosmos,+Bulevardul+Constantin+Negruzzi,+Chi%C8%99in%C4%83u,+Moldova/Plowman+of+the+Cosmos+Mosaic,+Strada+Melestiu+1%2F3,+Chi%C8%99in%C4%83u,+Moldova/Romani%C8%9Ba+building,+Strada+Arheolog+Ion+Casian-Suruceanu+29%2F2,+Chi%C8%99in%C4%83u,+Moldova/Ministry+of+Agriculture+and+Food+Industry,+Bulevardul+%C8%98tefan+cel+Mare+%C8%99i+Sf%C3%AEnt+162,+Chi%C8%99in%C4%83u,+Moldova/Strada+Vasile+Lupu+18,+Chi%C8%99in%C4%83u,+Moldova/data=!4m56!4m55!1m5!1m1!19sChIJ22lqaa99yUARLH8oTxOUDDA!2m2!1d28.8325748!2d47.0439414!1m5!1m1!19sChIJ1VX0JFJ8yUAR9-3KpjcDbg0!2m2!1d28.849311399999998!2d47.037315!1m5!1m1!19sChIJ11GJcTt8yUARa-T46QmO5ZU!2m2!1d28.844198199999997!2d47.0179325!1m5!1m1!19sChIJhUJtXTx9yUARUEmIZD7QJfY!2m2!1d28.848959999999998!2d47.0146729!1m5!1m1!19sChIJjeejgxd8yUARByYUItrmKz0!2m2!1d28.8538447!2d47.0137261!1m5!1m1!19sChIJfSjiYAJ9yUARKBDXq4tkG0Y!2m2!1d28.8527195!2d47.0072936!1m5!1m1!19sChIJNa3AUAB_yUARs5m5YnZWLXU!2m2!1d28.8374554!2d46.990766799999996!1m5!1m1!19sChIJRzrHRMp9yUARrdEz99CSt3I!2m2!1d28.8263517!2d47.0290798!1m5!1m1!19sChIJ5w8FFtp9yUARHu5IhCicG9o!2m2!1d28.804743!2d47.0222753!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
       }
     ];
 
-    // 3 plans restants du Short (SANS faux pins sur la carte)
     const HUNT_SHOTS = [
-      { ts: "00:05", desc: "Façade brutaliste à brise-soleil circulaires (avec conduite de gaz jaune)" },
+      { ts: "00:05", desc: "Façade brutaliste à brise-soleil circulaires + conduite de gaz jaune" },
       { ts: "00:08", desc: "Tours résidentielles grises encadrant une arche ou une cour" },
       { ts: "00:10", desc: "Bâtiment gris à panneaux géométriques blancs carrés" }
     ];
 
+    const DEFAULT_CHECKLIST = [
+      { id: 'c1', text: "Plan d'ouverture en dézoom arrière (Portes de la Ville ou Mémorial)" },
+      { id: 'c2', text: "Mouvement continu de droite à gauche sur chaque façade (0,8 à 1,2 s)" },
+      { id: 'c3', text: "Texte d'accroche dès 0:00 : « Moldova USSR vibes — Part 2 »" },
+      { id: 'c4', text: "Boucle propre de ~14,5 s calée sur Sudno (Molchat Doma)" },
+      { id: 'c5', text: "Cadrage 100 % extérieur pour l'Hôtel Național, Café Guguță et Cosmos" }
+    ];
+
     // =========================================================================
-    // 2. ÉTAT & PERSISTANCE LOCALSTORAGE
+    // 2. ÉTAT & LOCALSTORAGE
     // =========================================================================
-    const STORE_KEY = 'chisinau_urss_v2_state';
+    const STORE_KEY = 'chisinau_urss_v3_state';
     let state = {
-      filmed: [],        // IDs des lieux cochés
-      huntFound: {},     // { "00:05": true/false }
-      huntNotes: {}      // { "00:05": "adresse / note..." }
+      filmed: [],
+      huntFound: {},
+      huntNotes: {},
+      layer: 'sombre',
+      rate: 19.65,
+      expenses: [
+        { id: 'e1', label: 'Bolt (3,3 km)', amount: 89, curr: 'MDL' },
+        { id: 'e2', label: 'Linella courses', amount: 96.97, curr: 'MDL' },
+        { id: 'e3', label: 'Alfa Premium', amount: 38, curr: 'MDL' }
+      ],
+      checklist: []
     };
 
     try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.filmed)) state.filmed = parsed.filmed;
-        if (parsed.huntFound && typeof parsed.huntFound === 'object') state.huntFound = parsed.huntFound;
-        if (parsed.huntNotes && typeof parsed.huntNotes === 'object') state.huntNotes = parsed.huntNotes;
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = Object.assign(state, parsed);
       }
     } catch (e) {}
 
@@ -563,7 +523,6 @@
 
     let currentCat = 'all';
     let exteriorOnly = false;
-    let showPolylines = true;
     let activeId = null;
     let gpsMarker = null;
 
@@ -575,280 +534,292 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function copyText(text, label = 'Copié !') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(label);
-      } catch (e) {
-        showToast('Copie impossible');
-      }
-      document.body.removeChild(ta);
-    }
+    // =========================================================================
+    // 3. CARTE LEAFLET & 5 FONDS GRATUITS SANS CLÉ API (ZÉRO CARTO)
+    // =========================================================================
+    const map = L.map('map', {
+      zoomControl: true,
+      preferCanvas: true
+    }).setView([47.018, 28.838], 13);
 
-    function getGoogleMapsUrl(p) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.address + ' Chisinau')}`;
-    }
+    const ATTR = '© Esri | © OpenStreetMap contributors';
 
-    function getVisiblePlaces() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      return PLACES.filter(p => {
-        if (exteriorOnly && !p.extOnly) return false;
-        if (currentCat === 'short' && !p.short) return false;
-        if (currentCat === 'mosaic' && !p.mosaic && p.cat !== 'mosaic') return false;
-        if (currentCat === 'bonus' && p.cat !== 'bonus') return false;
-        if (currentCat === 'periph' && p.cat !== 'periph') return false;
-        if (q && !`${p.name} ${p.address} ${p.status} ${p.tip}`.toLowerCase().includes(q)) return false;
-        return true;
+    const BASE_LAYERS = {
+      sombre: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: ATTR,
+        maxZoom: 19,
+        className: 'tile-dark-filter'
+      }),
+      jour: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: ATTR,
+        maxZoom: 19
+      }),
+      gris: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          attribution: ATTR,
+          maxZoom: 16
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16
+        })
+      ]),
+      osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: ATTR,
+        maxZoom: 19
+      }),
+      sat: L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: ATTR,
+          maxZoom: 19
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19
+        })
+      ])
+    };
+
+    let currentLayerObj = null;
+    function setBaseLayer(name) {
+      if (!BASE_LAYERS[name]) name = 'sombre';
+      if (currentLayerObj) map.removeLayer(currentLayerObj);
+      currentLayerObj = BASE_LAYERS[name].addTo(map);
+      state.layer = name;
+      saveState();
+
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        const active = btn.getAttribute('data-layer') === name;
+        btn.className = `layer-btn px-2 py-1 rounded-lg text-[10px] font-bold transition ${active ? 'bg-[#d92626] text-white' : 'text-gray-300 hover:text-white'}`;
       });
     }
 
-    // =========================================================================
-    // 3. CARTE LEAFLET (CartoDB Dark Matter + Fallback OSM sombre)
-    // =========================================================================
-    const map = L.map('map', { zoomControl: true, preferCanvas: true }).setView([47.018, 28.838], 13);
-
-    const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
-
-    let fallbackActive = false;
-    cartoDark.on('tileerror', () => {
-      if (fallbackActive) return;
-      fallbackActive = true;
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
-        className: 'osm-dark-fallback'
-      }).addTo(map);
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => setBaseLayer(btn.getAttribute('data-layer')));
     });
 
     const markers = {};
     const routeLayerGroup = L.layerGroup().addTo(map);
 
-    function markerColorClass(p) {
-      if (p.cat === 'base') return 'pin-base';
-      if (p.short && p.cat !== 'mosaic') return 'pin-short';
-      if (p.cat === 'mosaic' || (p.mosaic && !p.short)) return 'pin-mosaic';
-      if (p.cat === 'periph') return 'pin-periph';
-      return 'pin-bonus';
+    function catClass(p) {
+      if (p.id === 0) return 'pin-start';
+      if (p.cat === 'short') return 'pin-short';
+      if (p.cat === 'mosaic') return 'pin-mosaic';
+      if (p.cat === 'bonus') return 'pin-bonus';
+      return 'pin-base';
     }
 
-    function buildPopup(p) {
-      const done = state.filmed.includes(p.id);
-      const badgeShort = p.shortTs
-        ? `<span class="px-1.5 py-0.5 rounded bg-[#ff2424]/20 text-[#ff6b6b] font-mono-tech text-[9px] font-bold">SHORT ${p.shortTs} • ${p.shortStatus}</span>`
-        : '';
-      const badgeExt = p.extOnly
-        ? `<div class="mt-1.5 px-2 py-1 rounded bg-[#ff2424]/15 border border-[#ff2424]/45 text-[#ff8a8a] text-[10px] font-bold">⚠️ ${p.status}</div>`
-        : '';
-      return `
-        <div class="p-3 space-y-2 text-left">
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="px-1.5 py-0.5 rounded bg-[#0c0d10] border border-[#272b34] text-[#ffcf24] font-mono-tech text-[9px] font-bold">#${p.id}</span>
-            ${badgeShort}
-          </div>
-          <h3 class="text-[13px] font-bold text-white leading-tight">${p.name}</h3>
-          <div class="text-[10px] text-gray-400 font-mono-tech leading-snug">
-            <div>${p.address}</div>
-            <div class="text-gray-300 mt-0.5">${p.hours}</div>
-          </div>
-          ${badgeExt}
-          <p class="text-[11px] text-gray-200 leading-relaxed border-l-2 border-[#ffcf24] pl-2">${p.tip}</p>
-          <div class="grid grid-cols-2 gap-1.5 pt-1">
-            <button type="button" onclick="toggleFilmed(${p.id})" class="py-1.5 px-2 rounded-lg text-[10px] font-bold border transition ${done ? 'bg-[#16a34a] border-[#86efac] text-white' : 'bg-[#0c0d10] border-[#272b34] text-gray-200 hover:border-[#24c35d]'}">
-              ${done ? '✓ Filmé' : 'Coché / Filmé'}
-            </button>
-            <a href="${getGoogleMapsUrl(p)}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-lg bg-[#ff2424] hover:bg-[#ff4242] text-white text-[10px] font-bold text-center transition">
-              Google Maps ↗
-            </a>
-          </div>
-        </div>
-      `;
+    function catLabel(p) {
+      if (p.id === 0) return 'Départ';
+      if (p.cat === 'short') return `Short YT${p.shortTs ? ' ' + p.shortTs : ''}`;
+      if (p.cat === 'mosaic') return 'Mosaïque';
+      if (p.cat === 'bonus') return 'Bonus';
+      return 'Périphérie / URSS';
     }
 
     function renderMap() {
-      const visible = getVisiblePlaces();
+      const visible = getFilteredPlaces();
       const visIds = new Set(visible.map(p => p.id));
 
       PLACES.forEach(p => {
-        const isDone = state.filmed.includes(p.id);
+        const done = state.filmed.includes(p.id);
         const isActive = activeId === p.id;
         const isVis = visIds.has(p.id);
-        const label = p.cat === 'base' ? '★' : (isDone ? '✓' : p.id);
-        const size = p.cat === 'base' ? 30 : 26;
+        const size = p.id === 0 ? 32 : 26;
+        const text = p.id === 0 ? '★' : (done ? '✓' : p.id);
 
         const icon = L.divIcon({
           className: 'pin-wrap',
-          html: `<div class="pin-badge ${markerColorClass(p)} ${isDone ? 'pin-done' : ''} ${isActive ? 'pin-active' : ''}" style="${isVis ? '' : 'opacity:0.12;'}">${label}</div>`,
+          html: `<div class="pin-badge ${catClass(p)} ${done && p.id !== 0 ? 'pin-done' : ''} ${isActive ? 'pin-active' : ''}" style="${isVis ? '' : 'opacity:0.15;'}">${text}</div>`,
           iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
-          popupAnchor: [0, -15]
+          iconAnchor: [size / 2, size / 2]
         });
 
         if (!markers[p.id]) {
           const m = L.marker([p.lat, p.lng], { icon }).addTo(map);
-          m.bindPopup(buildPopup(p), { maxWidth: 285 });
-          m.on('click', () => { activeId = p.id; renderMap(); });
+          m.on('click', () => openDetail(p.id));
           markers[p.id] = m;
         } else {
           markers[p.id].setIcon(icon);
-          markers[p.id].setPopupContent(buildPopup(p));
-          markers[p.id].setZIndexOffset(isActive ? 1000 : p.cat === 'base' ? 900 : isVis ? 100 : -100);
+          markers[p.id].setZIndexOffset(isActive ? 1000 : p.id === 0 ? 900 : isVis ? 100 : -100);
         }
       });
 
       routeLayerGroup.clearLayers();
-      if (showPolylines) {
-        ROUTES.forEach(r => {
-          const pts = r.ids.map(id => PLACES.find(p => p.id === id)).filter(Boolean).map(p => [p.lat, p.lng]);
-          L.polyline(pts, {
-            color: r.color,
-            weight: 2.5,
-            opacity: 0.72,
-            dashArray: '6, 8'
-          }).addTo(routeLayerGroup);
-        });
-      }
+      ROUTES.forEach(r => {
+        const pts = r.ids.map(id => PLACES.find(x => x.id === id)).filter(Boolean).map(x => [x.lat, x.lng]);
+        L.polyline(pts, {
+          color: r.color,
+          weight: r.id === 'express' ? 2.8 : 2.2,
+          opacity: 0.78,
+          dashArray: '6, 8'
+        }).addTo(routeLayerGroup);
+      });
     }
 
-    function fitAllVisible() {
-      const visible = getVisiblePlaces();
-      if (!visible.length) return;
-      map.fitBounds(L.latLngBounds(visible.map(p => [p.lat, p.lng])), { padding: [40, 40] });
+    function fitAll() {
+      const bounds = L.latLngBounds(PLACES.map(p => [p.lat, p.lng]));
+      map.fitBounds(bounds, { padding: [36, 36] });
     }
 
-    window.focusPlace = function (id) {
+    // =========================================================================
+    // 4. MODAL / SHEET DÉTAIL PROPRE
+    // =========================================================================
+    function openDetail(id) {
       const p = PLACES.find(x => x.id === id);
       if (!p) return;
       activeId = id;
-      if (window.innerWidth < 900) {
-        setTab('map');
-      }
       renderMap();
-      setTimeout(() => {
-        map.invalidateSize();
-        map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration: 0.45 });
-        if (markers[id]) markers[id].openPopup();
-      }, 100);
-    };
 
-    window.toggleFilmed = function (id) {
+      const done = state.filmed.includes(p.id);
+      const badgeColor =
+        p.cat === 'short' ? 'bg-[#d92626]/20 text-[#f87171] border-[#d92626]/50'
+        : p.cat === 'mosaic' ? 'bg-[#e0ae3f]/20 text-[#e0ae3f] border-[#e0ae3f]/50'
+        : p.cat === 'bonus' ? 'bg-[#1f9d55]/20 text-[#4ade80] border-[#1f9d55]/50'
+        : 'bg-[#2b82d9]/20 text-[#60a5fa] border-[#2b82d9]/50';
+
+      const dangerHtml = p.danger
+        ? `<div class="px-3 py-2 rounded-lg bg-[#d92626]/20 border border-[#d92626] text-[#fca5a5] text-xs font-bold">⚠️ ${p.danger}</div>`
+        : p.extOnly
+          ? `<div class="px-3 py-1.5 rounded-lg bg-[#e0ae3f]/15 border border-[#e0ae3f]/50 text-[#e0ae3f] text-[11px] font-bold">Extérieur uniquement</div>`
+          : '';
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <span class="px-2 py-0.5 rounded border text-[10px] font-mono-tech font-bold ${badgeColor}">
+            #${p.id} • ${catLabel(p)}
+          </span>
+          <button type="button" onclick="closeDetail()" class="w-7 h-7 rounded-lg bg-[#0d0e11] border border-[#292c35] text-gray-300 hover:text-white text-sm font-bold">×</button>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-[#ede9df] leading-snug">${p.name}</h3>
+          <p class="text-[11px] font-mono-tech text-gray-400 mt-0.5">${p.address}</p>
+        </div>
+        ${dangerHtml}
+        <p class="text-xs text-gray-200 leading-relaxed">${p.desc}</p>
+        <div class="p-2.5 rounded-lg bg-[#0d0e11] border-l-2 border-[#e0ae3f] text-[11px] text-[#ede9df]">
+          <strong class="text-[#e0ae3f]">Conseil tournage :</strong> ${p.tip}
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-[#d92626] hover:bg-[#ef4444] text-white text-xs font-bold text-center transition">
+            Ouvrir dans Google Maps ↗
+          </a>
+          <button type="button" onclick="toggleFilmed(${p.id}, true)" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${done ? 'bg-[#1f9d55] border-[#86efac] text-white' : 'bg-[#0d0e11] border-[#292c35] text-[#ede9df] hover:border-[#1f9d55]'}">
+            ${done ? 'Filmé ✓' : 'Marquer filmé'}
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.closeDetail = function () {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+    document.getElementById('detail-modal').addEventListener('click', e => {
+      if (e.target.id === 'detail-modal') closeDetail();
+    });
+
+    window.toggleFilmed = function (id, refreshModal = false) {
       const idx = state.filmed.indexOf(id);
       if (idx === -1) state.filmed.push(id);
       else state.filmed.splice(idx, 1);
       saveState();
       updateAllUI();
+      if (refreshModal) openDetail(id);
+    };
+
+    window.focusOnMap = function (id) {
+      const p = PLACES.find(x => x.id === id);
+      if (!p) return;
+      setTab('map');
+      setTimeout(() => {
+        map.invalidateSize();
+        map.flyTo([p.lat, p.lng], 15, { duration: 0.45 });
+        openDetail(id);
+      }, 150);
     };
 
     // =========================================================================
-    // 4. RENDU DES 4 ONGLETS
+    // 5. FILTRES & RENDU DES ONGLETS
     // =========================================================================
-    function updateHeaderProgress() {
-      const count = state.filmed.length;
-      const pct = Math.round((count / PLACES.length) * 100);
-      document.getElementById('hdr-places-count').textContent = `${count} / ${PLACES.length} lieux`;
-      document.getElementById('hdr-progress-bar').style.width = `${pct}%`;
-
-      const huntFoundCount = HUNT_SHOTS.filter(h => state.huntFound[h.ts]).length;
-      document.getElementById('hdr-short-count').textContent = `10/14 + 1? plans Short${huntFoundCount ? ` (+${huntFoundCount})` : ''}`;
-
-      document.getElementById('routes-progress-text').textContent = `${count} / ${PLACES.length} filmés`;
-      document.getElementById('routes-progress-bar').style.width = `${pct}%`;
-      document.getElementById('hunt-counter').textContent = `${huntFoundCount} / 3 trouvés`;
+    function getFilteredPlaces() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      return PLACES.filter(p => {
+        if (exteriorOnly && !p.extOnly) return false;
+        if (currentCat === 'short' && p.cat !== 'short') return false;
+        if (currentCat === 'mosaic' && p.cat !== 'mosaic') return false;
+        if (currentCat === 'bonus' && p.cat !== 'bonus') return false;
+        if (currentCat === 'unfilmed' && state.filmed.includes(p.id)) return false;
+        if (q && !`${p.name} ${p.address} ${p.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
     }
 
-    function renderMapList() {
-      const visible = getVisiblePlaces();
-      const box = document.getElementById('map-places-list');
-      if (!visible.length) {
-        box.innerHTML = `<div class="text-center py-6 text-xs text-gray-500 border border-dashed border-[#272b34] rounded-xl">Aucun lieu ne correspond aux filtres.</div>`;
-        return;
-      }
-      box.innerHTML = visible.map(p => {
+    function updateHeader() {
+      const total = PLACES.length - 1; // 41 spots hors départ 0
+      const done = state.filmed.filter(id => id !== 0).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('hdr-count').textContent = `${done} / ${total} filmés`;
+      document.getElementById('hdr-bar').style.width = `${pct}%`;
+    }
+
+    function renderRoutesTab() {
+      document.getElementById('routes-cards').innerHTML = ROUTES.map(r => `
+        <div class="bg-[#15171c] border border-[#292c35] rounded-xl p-3 space-y-2.5" style="border-top: 3px solid ${r.color};">
+          <div>
+            <h3 class="text-xs font-bold text-[#ede9df]">${r.title}</h3>
+            <p class="text-[11px] font-mono-tech text-gray-400 mt-0.5">${r.meta}</p>
+          </div>
+          <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2 rounded-lg text-[11px] font-bold text-white transition" style="background:${r.color};">
+            Ouvrir dans Google Maps ↗
+          </a>
+        </div>
+      `).join('');
+
+      const list = getFilteredPlaces();
+      document.getElementById('places-list').innerHTML = list.length ? list.map(p => {
         const done = state.filmed.includes(p.id);
         return `
-          <div class="p-2.5 rounded-xl bg-[#14161b] border ${done ? 'border-[#24c35d]/50' : 'border-[#272b34]'} hover:border-[#ffcf24]/70 transition cursor-pointer" onclick="focusPlace(${p.id})">
-            <div class="flex items-start gap-2.5">
-              <div class="w-7 h-7 rounded-lg flex items-center justify-center font-mono-tech text-[11px] font-bold flex-shrink-0 ${done ? 'bg-[#16a34a] text-white' : markerColorClass(p)}">
-                ${p.cat === 'base' ? '★' : (done ? '✓' : p.id)}
+          <div class="p-2.5 rounded-xl bg-[#0d0e11] border ${done ? 'border-[#1f9d55]/60' : 'border-[#292c35]'} flex items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-lg flex items-center justify-center font-mono-tech text-[10px] font-bold flex-shrink-0 ${done && p.id !== 0 ? 'pin-done' : catClass(p)}">
+                ${p.id === 0 ? '★' : (done ? '✓' : p.id)}
               </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-xs font-bold text-white truncate">${p.name}</h3>
-                  ${p.shortTs ? `<span class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-[#ff2424]/20 text-[#ff6b6b] font-bold flex-shrink-0">${p.shortTs}</span>` : ''}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-[#ede9df] truncate">${p.name}</div>
+                <div class="text-[10px] font-mono-tech text-gray-400 truncate">${p.address}</div>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <button type="button" onclick="focusOnMap(${p.id})" class="px-2 py-0.5 rounded bg-[#15171c] border border-[#292c35] hover:border-[#e0ae3f] text-[10px] font-bold text-[#ede9df]">Centrer</button>
+                  <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-[#d92626]/20 border border-[#d92626]/40 text-[10px] font-bold text-[#f87171]">Maps ↗</a>
                 </div>
-                <p class="text-[10px] font-mono-tech text-gray-400 truncate mt-0.5">${p.address}</p>
-                ${p.extOnly ? `<span class="inline-block mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#ff2424]/15 text-[#ff8a8a] border border-[#ff2424]/30">EXTÉRIEUR SEUL</span>` : ''}
               </div>
             </div>
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleFilmed(${p.id})" class="w-4 h-4 accent-[#1f9d55] cursor-pointer flex-shrink-0" />
           </div>
         `;
-      }).join('');
-    }
-
-    function renderRoutes() {
-      const box = document.getElementById('routes-cards');
-      box.innerHTML = ROUTES.map(r => {
-        const items = r.ids.map(id => PLACES.find(p => p.id === id)).filter(Boolean);
-        return `
-          <div class="bg-[#14161b] border border-[#272b34] rounded-xl overflow-hidden">
-            <div class="p-3 border-b border-[#272b34] space-y-2" style="border-top: 3px solid ${r.color};">
-              <div>
-                <h3 class="text-xs font-bold text-white leading-snug">${r.title}</h3>
-                <p class="text-[11px] font-mono-tech text-gray-400 mt-0.5">${r.meta}</p>
-              </div>
-              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2 rounded-lg text-xs font-bold text-[#0c0d10] transition" style="background:${r.color};">
-                Ouvrir l'itinéraire dans Google Maps ↗
-              </a>
-            </div>
-            <div class="divide-y divide-[#272b34]/70">
-              ${items.map((p, idx) => {
-                const done = state.filmed.includes(p.id);
-                return `
-                  <div class="px-3 py-2 flex items-center justify-between gap-2 hover:bg-[#1b1e25] transition">
-                    <button type="button" onclick="focusPlace(${p.id})" class="flex items-center gap-2 min-w-0 text-left flex-1">
-                      <span class="text-[10px] font-mono-tech text-gray-500 w-4">${idx + 1}.</span>
-                      <span class="text-[11px] font-semibold ${done ? 'line-through text-gray-500' : 'text-gray-200'} truncate">${p.name}</span>
-                    </button>
-                    <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleFilmed(${p.id})" class="w-4 h-4 accent-[#24c35d] cursor-pointer flex-shrink-0" />
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
+      }).join('') : `<div class="text-center py-6 text-xs text-gray-500">Aucun lieu trouvé.</div>`;
     }
 
     function renderShortTab() {
-      // 3 plans à chasser
-      document.getElementById('hunt-cards').innerHTML = HUNT_SHOTS.map(h => {
+      const huntDone = HUNT_SHOTS.filter(h => state.huntFound[h.ts]).length;
+      document.getElementById('hunt-progress').textContent = `${huntDone} / 3 trouvés`;
+
+      document.getElementById('hunt-list').innerHTML = HUNT_SHOTS.map(h => {
         const found = !!state.huntFound[h.ts];
         const note = (state.huntNotes[h.ts] || '').replace(/"/g, '&quot;');
         return `
-          <div class="p-3 rounded-xl bg-[#14161b] border ${found ? 'border-[#24c35d]' : 'border-[#ffcf24]/50'} space-y-2">
+          <div class="p-3 rounded-xl bg-[#15171c] border ${found ? 'border-[#1f9d55]' : 'border-[#e0ae3f]/60'} space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-[#ffcf24]/20 text-[#ffcf24]">${h.ts} • À CHASSER</span>
-              <button type="button" onclick="toggleHunt('${h.ts}')" class="px-2.5 py-1 rounded-md text-[10px] font-bold border transition ${found ? 'bg-[#24c35d] border-[#86efac] text-[#052e16]' : 'bg-[#0c0d10] border-[#272b34] text-gray-200 hover:border-[#24c35d]'}">
-                ${found ? '✓ Trouvé' : 'Marquer Trouvé'}
+              <span class="text-[10px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-[#e0ae3f]/20 text-[#e0ae3f]">${h.ts} • À chasser</span>
+              <button type="button" onclick="toggleHunt('${h.ts}')" class="px-2.5 py-1 rounded-md text-[10px] font-bold border ${found ? 'bg-[#1f9d55] border-[#86efac] text-white' : 'bg-[#0d0e11] border-[#292c35] text-gray-200'}">
+                ${found ? 'Trouvé ✓' : 'Marquer trouvé'}
               </button>
             </div>
-            <p class="text-xs font-semibold text-white">${h.desc}</p>
-            <input
-              type="text"
-              value="${note}"
-              data-hunt-note="${h.ts}"
-              placeholder="Note / rue / repère dès que tu le croises..."
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0c0d10] border border-[#272b34] focus:border-[#ffcf24] outline-none text-[11px] text-white placeholder-gray-500"
-            />
+            <p class="text-xs font-semibold text-[#ede9df]">${h.desc}</p>
+            <input type="text" value="${note}" data-hunt-note="${h.ts}" placeholder="Note libre : adresse / rue / repère..." class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] focus:border-[#e0ae3f] outline-none text-[11px] text-[#ede9df] placeholder-gray-500" />
           </div>
         `;
       }).join('');
@@ -860,21 +831,20 @@
         });
       });
 
-      // 11 plans confirmés / très probables
-      const confirmed = PLACES.filter(p => p.short);
-      document.getElementById('short-confirmed-list').innerHTML = confirmed.map(p => {
+      const shorts = PLACES.filter(p => p.cat === 'short');
+      document.getElementById('short-list').innerHTML = shorts.map(p => {
         const done = state.filmed.includes(p.id);
         return `
-          <div class="p-2.5 rounded-xl bg-[#14161b] border ${done ? 'border-[#24c35d]/60' : 'border-[#272b34]'} flex items-center justify-between gap-2">
-            <button type="button" onclick="focusPlace(${p.id})" class="min-w-0 text-left flex-1">
+          <div class="p-2.5 rounded-xl bg-[#15171c] border ${done ? 'border-[#1f9d55]/60' : 'border-[#292c35]'} flex items-center justify-between gap-2">
+            <button type="button" onclick="focusOnMap(${p.id})" class="text-left min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded ${p.shortStatus === 'Confirmé' ? 'bg-[#ff2424]/20 text-[#ff6b6b]' : 'bg-[#ffcf24]/20 text-[#ffcf24]'}">${p.shortTs}</span>
-                <span class="text-[9px] text-gray-400 font-mono-tech">${p.shortStatus}</span>
+                <span class="text-[9px] font-mono-tech font-bold px-1.5 py-0.5 rounded bg-[#d92626]/20 text-[#f87171]">${p.shortTs}</span>
+                <span class="text-[9px] font-mono-tech text-gray-400">${p.shortStatus}</span>
               </div>
-              <div class="text-xs font-bold text-white truncate mt-1">${p.name}</div>
-              <div class="text-[10px] text-gray-400 font-mono-tech truncate">${p.address}</div>
+              <div class="text-xs font-bold text-[#ede9df] truncate mt-1">${p.name}</div>
+              <div class="text-[10px] font-mono-tech text-gray-400 truncate">${p.address}</div>
             </button>
-            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleFilmed(${p.id})" class="w-4 h-4 accent-[#24c35d] cursor-pointer flex-shrink-0" />
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleFilmed(${p.id})" class="w-4 h-4 accent-[#1f9d55] cursor-pointer flex-shrink-0" />
           </div>
         `;
       }).join('');
@@ -883,90 +853,178 @@
     window.toggleHunt = function (ts) {
       state.huntFound[ts] = !state.huntFound[ts];
       saveState();
-      updateHeaderProgress();
       renderShortTab();
     };
 
+    // Outils : Convertisseur + Budget 20 € + Checklist
+    function renderTools() {
+      const rate = parseFloat(state.rate) || 19.65;
+      document.getElementById('rate-input').value = rate;
+
+      let totalEur = 0;
+      const listHtml = state.expenses.map(ex => {
+        const eur = ex.curr === 'EUR' ? ex.amount : ex.amount / rate;
+        totalEur += eur;
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0d0e11] border border-[#292c35] text-xs">
+            <span class="text-[#ede9df] truncate">${ex.label}</span>
+            <div class="flex items-center gap-2 font-mono-tech flex-shrink-0">
+              <span class="text-[#e0ae3f]">${ex.amount} ${ex.curr}</span>
+              <span class="text-gray-400 text-[10px]">(${eur.toFixed(2)} €)</span>
+              <button type="button" onclick="removeExpense('${ex.id}')" class="text-[#d92626] font-bold px-1">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('budget-list').innerHTML = listHtml || `<div class="text-xs text-gray-500 text-center py-2">Aucune dépense enregistrée.</div>`;
+      document.getElementById('budget-summary').textContent = `${totalEur.toFixed(2)} € / 20,00 €`;
+      const bar = document.getElementById('budget-bar');
+      bar.style.width = `${Math.min(100, (totalEur / 20) * 100)}%`;
+      bar.style.backgroundColor = totalEur > 20 ? '#d92626' : '#1f9d55';
+
+      document.getElementById('checklist-box').innerHTML = DEFAULT_CHECKLIST.map(item => {
+        const checked = state.checklist.includes(item.id);
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg bg-[#0d0e11] border border-[#292c35] cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-0.5 w-4 h-4 accent-[#1f9d55]" />
+            <span class="${checked ? 'line-through text-gray-500' : 'text-[#ede9df]'}">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    window.removeExpense = function (id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderTools();
+    };
+
+    window.toggleCheck = function (id) {
+      const idx = state.checklist.indexOf(id);
+      if (idx === -1) state.checklist.push(id);
+      else state.checklist.splice(idx, 1);
+      saveState();
+      renderTools();
+    };
+
     function updateAllUI() {
-      updateHeaderProgress();
+      updateHeader();
       renderMap();
-      renderMapList();
-      renderRoutes();
+      renderRoutesTab();
       renderShortTab();
+      renderTools();
     }
 
     // =========================================================================
-    // 5. NAVIGATION ONGLETS & ÉVÉNEMENTS
+    // 6. ÉVÉNEMENTS GLOBAUX
     // =========================================================================
     function setTab(tab) {
-      document.body.setAttribute('data-mobile-tab', tab);
-
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
-      const activePane = document.getElementById(`pane-${tab}`);
-      if (activePane) activePane.classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
 
-      document.querySelectorAll('#desktop-tabs .tab-btn').forEach(b => {
-        const isAct = b.getAttribute('data-tab') === tab;
-        b.className = `tab-btn py-2.5 text-[11px] font-bold border-b-2 transition ${isAct ? 'border-[#ff2424] text-white bg-[#1b1e25]' : 'border-transparent text-gray-400 hover:text-white'}`;
-      });
-      document.querySelectorAll('#mobile-tabs .tab-btn').forEach(b => {
-        const isAct = b.getAttribute('data-tab') === tab;
-        b.className = `tab-btn flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold border-t-2 transition ${isAct ? 'text-[#ff2424] border-[#ff2424]' : 'text-gray-400 border-transparent'}`;
+      document.querySelectorAll('#top-tabs .tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tab;
+        btn.className = `tab-btn py-2.5 text-[11px] font-bold border-b-2 transition ${active ? 'border-[#d92626] text-[#ede9df] bg-[#1d2028]' : 'border-transparent text-gray-400 hover:text-[#ede9df]'}`;
       });
 
       if (tab === 'map') {
-        setTimeout(() => map.invalidateSize(), 80);
+        setTimeout(() => map.invalidateSize(), 120);
       }
     }
 
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.addEventListener('click', () => setTab(b.getAttribute('data-tab')));
+    document.querySelectorAll('#top-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.getAttribute('data-tab')));
     });
 
-    // Filtres catégories
+    // Légende repliable
+    document.getElementById('btn-legend-toggle').addEventListener('click', () => {
+      document.getElementById('legend-box').classList.toggle('hidden');
+    });
+
+    // Extérieur uniquement
+    document.getElementById('btn-ext-toggle').addEventListener('click', () => {
+      exteriorOnly = !exteriorOnly;
+      const btn = document.getElementById('btn-ext-toggle');
+      btn.textContent = `Extérieur seul : ${exteriorOnly ? 'ON' : 'OFF'}`;
+      btn.className = `px-2.5 py-1.5 rounded-lg border text-[10px] font-mono-tech font-bold transition flex-shrink-0 ${exteriorOnly ? 'border-[#d92626] bg-[#d92626] text-white' : 'border-[#292c35] bg-[#0d0e11] text-gray-300'}`;
+      renderMap();
+      renderRoutesTab();
+    });
+
+    // Filtres catégories & recherche
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentCat = btn.getAttribute('data-cat');
         document.querySelectorAll('.cat-btn').forEach(b => {
-          b.className = 'cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#0c0d10] border border-[#272b34] text-gray-300';
+          b.className = 'cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#0d0e11] border border-[#292c35] text-gray-300';
         });
-        btn.className = 'cat-btn px-2 py-1 rounded-md text-[10px] font-bold bg-[#ff2424] text-white';
+        btn.className = 'cat-btn px-2.5 py-1 rounded-md text-[10px] font-bold bg-[#d92626] text-white';
         renderMap();
-        renderMapList();
-        fitAllVisible();
+        renderRoutesTab();
       });
     });
-
     document.getElementById('search-input').addEventListener('input', () => {
       renderMap();
-      renderMapList();
+      renderRoutesTab();
     });
 
-    // Filtre Extérieur uniquement (header + onglet Tournage synchronisés)
-    function setExteriorOnly(val) {
-      exteriorOnly = val;
-      document.getElementById('chk-exterior').checked = val;
-      const btn = document.getElementById('btn-ext-quick');
-      btn.textContent = `Extérieur seul : ${val ? 'ON' : 'OFF'}`;
-      btn.className = `text-[9px] font-mono-tech px-1.5 py-0.5 rounded border transition ${val ? 'border-[#ff2424] bg-[#ff2424] text-white' : 'border-[#272b34] bg-[#0c0d10] text-gray-300'}`;
-      renderMap();
-      renderMapList();
-      fitAllVisible();
-    }
-    document.getElementById('chk-exterior').addEventListener('change', e => setExteriorOnly(e.target.checked));
-    document.getElementById('btn-ext-quick').addEventListener('click', () => setExteriorOnly(!exteriorOnly));
+    // Convertisseur MDL <-> EUR
+    const convMdl = document.getElementById('conv-mdl');
+    const convEur = document.getElementById('conv-eur');
+    const rateInput = document.getElementById('rate-input');
 
-    // Polylignes
-    document.getElementById('chk-polylines').addEventListener('change', e => {
-      showPolylines = e.target.checked;
-      renderMap();
+    rateInput.addEventListener('input', () => {
+      const r = parseFloat(rateInput.value);
+      if (r > 0) {
+        state.rate = r;
+        saveState();
+        if (convMdl.value) convEur.value = (parseFloat(convMdl.value) / r).toFixed(2);
+        renderTools();
+      }
+    });
+    convMdl.addEventListener('input', () => {
+      const v = parseFloat(convMdl.value);
+      const r = parseFloat(rateInput.value) || 19.65;
+      convEur.value = isNaN(v) ? '' : (v / r).toFixed(2);
+    });
+    convEur.addEventListener('input', () => {
+      const v = parseFloat(convEur.value);
+      const r = parseFloat(rateInput.value) || 19.65;
+      convMdl.value = isNaN(v) ? '' : (v * r).toFixed(2);
     });
 
-    // GPS & Vue globale
-    document.getElementById('btn-fit-all').addEventListener('click', fitAllVisible);
+    // Ajout dépense budget 20 €
+    document.getElementById('budget-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const label = document.getElementById('exp-label').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const curr = document.getElementById('exp-curr').value;
+      if (!label || isNaN(amount)) return;
+      state.expenses.push({ id: 'e_' + Date.now(), label, amount, curr });
+      saveState();
+      document.getElementById('exp-label').value = '';
+      document.getElementById('exp-amount').value = '';
+      renderTools();
+      showToast('Dépense ajoutée.');
+    });
+
+    // Reset complet
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      state.filmed = [];
+      state.huntFound = {};
+      state.huntNotes = {};
+      state.checklist = [];
+      saveState();
+      updateAllUI();
+      showToast('Progression réinitialisée.');
+    });
+
+    // GPS & Tout voir
+    document.getElementById('btn-fit-all').addEventListener('click', fitAll);
     document.getElementById('btn-gps').addEventListener('click', () => {
       if (!navigator.geolocation) {
-        showToast('GPS non disponible sur ce navigateur.');
+        showToast('GPS indisponible sur ce navigateur.');
         return;
       }
       showToast('Recherche position GPS...');
@@ -983,32 +1041,12 @@
       }, () => showToast('Autorise la localisation GPS.'));
     });
 
-    // Export / Copie du rapport de repérage
-    document.getElementById('btn-export-notes').addEventListener('click', () => {
-      const lines = [
-        'CHIȘINĂU URSS — RAPPORT DE TOURNAGE (v2)',
-        `Progression : ${state.filmed.length} / ${PLACES.length} lieux filmés`,
-        '',
-        '=== 3 PLANS RESTANTS DU SHORT YT ===',
-        ...HUNT_SHOTS.map(h => `[${state.huntFound[h.ts] ? 'X' : ' '}] ${h.ts} — ${h.desc}${state.huntNotes[h.ts] ? ' | NOTE: ' + state.huntNotes[h.ts] : ''}`),
-        '',
-        '=== LIEUX ===',
-        ...PLACES.map(p => `[${state.filmed.includes(p.id) ? 'X' : ' '}] #${p.id} ${p.name} (${p.address})`)
-      ];
-      copyText(lines.join('\n'), 'Rapport complet copié !');
-    });
-
-    // Réinitialiser les coches
-    document.getElementById('btn-reset-checks').addEventListener('click', () => {
-      state.filmed = [];
-      saveState();
-      updateAllUI();
-      showToast('Toutes les coches ont été réinitialisées.');
-    });
-
     // Initialisation
+    setBaseLayer(state.layer || 'sombre');
     updateAllUI();
-    setTimeout(fitAllVisible, 120);
+    fitAll();
+    setTimeout(() => { map.invalidateSize(); fitAll(); }, 150);
+    setTimeout(() => map.invalidateSize(), 500);
     window.addEventListener('resize', () => map.invalidateSize());
   </script>
 </body>
