@@ -6,6 +6,15 @@
   const ll = p => p.lat + ',' + p.lng;
   const full = p => `${p.name.replace(/\[.*?\]/g, '').trim()}, ${p.address}, Chișinău, Moldova`;
 
+  // ---------- SPOT AJOUTÉ : fresque olympique Paris 2024 ----------
+  // Position approximative (angle bd. Ștefan cel Mare / str. Ismail) : corrige lat/lng si besoin.
+  if (!PLACES.some(p => p.id === 42)) PLACES.push({
+    id: 42, name: "Fresque « Visul Olimpic » (Paris 2024)", cat: "bonus", lat: 47.0158, lng: 28.8474,
+    address: "bd. Ștefan cel Mare și Sfînt 6 (angle str. Ismail)",
+    desc: "Fresque de 400 m² (Dmitri Potapov & Victor Zucker, mai 2024) sur le pignon d'un immeuble : flamme olympique, athlètes moldaves en vitrail. Peinte sur un bloc soviétique, pas une œuvre d'époque.",
+    tip: "Plan large de nuit depuis le trottoir d'en face : la fresque est éclairée. Dézoom arrière sur la flamme.",
+    extOnly: true });
+
   // ---------- CSS ----------
   const st = document.createElement('style');
   st.textContent = `#detail-modal>div{max-height:92vh;overflow-y:auto}
@@ -14,7 +23,7 @@
   document.head.appendChild(st);
 
   // ---------- PHOTOS (Wikimedia Commons, sans clé API) ----------
-  const NAMEQ = { 2: 'Circul Chișinău', 6: 'Casa de Modă Venus Chișinău', 8: 'Palatul Prezidențial Chișinău', 11: 'Guguță Chișinău',
+  const NAMEQ = { 42: 'Visul Olimpic mural Chișinău', 2: 'Circul Chișinău', 6: 'Casa de Modă Venus Chișinău', 8: 'Palatul Prezidențial Chișinău', 11: 'Guguță Chișinău',
     12: 'Fântâna Floarea de Piatră Chișinău', 19: 'Gara autogară mozaic Chișinău', 20: 'Moldtelecom mozaic Tighina Chișinău',
     22: 'Moldtelecom turn Chișinău', 24: 'Hotel Național Chișinău', 28: 'Hotel Cosmos Chișinău', 30: 'Gara Chișinău mozaic',
     32: 'Plowman of the Universe mosaic Chișinău', 37: 'Romanița Chișinău', 41: 'Porțile Orașului Chișinău', 40: 'Lenin Moldexpo Chișinău' };
@@ -218,5 +227,6 @@
   const origUI = window.updateAllUI;
   window.updateAllUI = function () { origUI(); compute(); };
 
+  window.updateAllUI(); // affiche le spot 42 sur la carte et dans les listes
   onChange();
 })();
